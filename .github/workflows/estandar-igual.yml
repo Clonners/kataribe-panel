@@ -25,3 +25,4 @@ jobs:
       - run: node _panel/pruebas/frases.mjs
       - run: node _panel/pruebas/guardas.mjs
       - run: node _panel/pruebas/mascara.mjs
+      - run: node _panel/pruebas/toques.mjs

@@ -31,6 +31,7 @@ No hace falta instalar nada ni tener internet para armar. Con las mismas fuentes
 | `pruebas/frases.mjs` | lo que se dice con palabras, en los seis idiomas: qué límite pasó la calculadora, «dos semanas o más», «100 o más» bloques, la frase propia de cada número y que no falte ningún texto; se corre igual |
 | `pruebas/guardas.mjs` | los colores de ganar y perder con su valor, el foco al cerrar el cuadro, el nodo recordado, lo que manda un nodo ajeno, tocar la curva y que `armar.mjs` falle si falta una pieza enlazada; se corre igual |
 | `pruebas/mascara.mjs` | la máscara: sin dato no se toca, dato viejo dicho sin su número, nunca dos cosas abiertas, ninguna frase en dos lugares, la pista una sola vez y los seis idiomas; se corre igual |
+| `pruebas/toques.mjs` | toques de verdad en un Chrome (`CHROME` o `google-chrome`), con red inventada: cada lugar tocable, con el número arriba, al medio y al pie, abre su globo, adentro de la pantalla y sin tapar el número; informa los botones que roza y cuánto tarda. Tamaños, idiomas, temas y CPU, por el segundo argumento |
 | `pruebas/estilo.mjs` | qué color y qué medida le tocan a cada cosa según las hojas de la página, a un ancho y de día o de noche; lo usan `cajas-y-orden.mjs` y `arreglos.mjs` |
 | `pruebas/mundo.mjs` | el documento mínimo y la red inventada que usan las pruebas |
 | `pruebas/red-y-mineria.mjs` | qué muestran «La red» y «Minería» con datos, sin datos, con la red frenada y sin mineros; se corre con `node`, sin instalar nada |

@@ -1623,9 +1623,9 @@ const cerca=(x,y,r)=>({x0:x-r,x1:x+r,y0:y-r,y1:y+r}),punta=()=>{const q=($('.pt.
 const callaMascara=()=>window.CONTAME&&CONTAME.abierto&&CONTAME.cierra(),abreCuadro=o=>{callaMascara();return di(o)};
 let foto='',deQue=null;
 function explicaEl(el){const M=window.CONTAME,h=B.hueco();if(h){B.cierra();if(h.de===el)return}if(M&&M.de===el)return M.cierra();callaMascara();const k=el.dataset.x;if(!conDato(k))return;
- const num=numDe(el),p=reparte(el,num),o={k,tras:ancla(el),de:el},todo=()=>abreCuadro({...o,t:uneF([p.t,...(p.resto?[p.resto]:[])]),det:p.det&&conFuente(k,p.det)});if(!M)return todo();
+ const num=numDe(el),p=reparte(el,num),o={k,tras:ancla(el),de:el};if(!M)return abreCuadro({...o,t:uneF([p.t,...(p.resto?[p.resto]:[])]),det:p.det&&conFuente(k,p.det)});
  const abre=()=>{if(!el.isConnected)return;const d=el===G&&dedo&&performance.now()-dedo[2]<(h?350:150)?dedo:null;foto=huella(k);deQue=k;
-  M.abre(num,p.t,{boton:el,salta:el.matches('h2 *')?'h2 span':'',caja:el===G?d?cerca(d[0],d[1],7):punta():null,cajaYa:el===G?enCurva(d):null,siNo:todo,mas:p.resto?{t:T('b.mas'),hace:()=>abreCuadro({...o,t:p.resto,det:conFuente(k,p.det)})}:null})};
+  M.abre(num,p.t,{boton:el,salta:el.matches('h2 *')?'h2 span':'',caja:el===G?d?cerca(d[0],d[1],7):punta():null,cajaYa:el===G?enCurva(d):null,mas:p.resto?{t:T('b.mas'),hace:()=>abreCuadro({...o,t:p.resto,det:conFuente(k,p.det)})}:null})};
  h&&!QUIETO?setTimeout(abre,200)/* lo que tarda en cerrarse el cuadro: antes, el número todavía se corre */:abre()}
 G.addEventListener('pointerup',e=>{dedo=[e.clientX,e.clientY,performance.now()]},true);
 G.addEventListener('pointermove',e=>{if(Curva.en&&(e.pointerType!=='mouse'||e.buttons))callaMascara()});
