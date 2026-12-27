@@ -10,9 +10,10 @@ export const IDIOMAS=['es','en','pt','ru','ja','zh'],INICIO=Date.UTC(2026,11,23,
 export const llano=h=>h.replace(/<[^>]+>/g,'').replace(/[\s\u00a0]+/g,'');
 // edades: hace cuántos segundos salió cada bloque al abrir, del más nuevo al más viejo · red: ok, cae, carga · min: con, sin, no, mudo, cayo, carga
 // usd: cuánto vale 1 Quai en dólares; sin poner, no se puede leer · frases: textos puestos por la prueba en lugar de los de la página · voces: los idiomas con voz aprobada, en lugar de la lista de la página
+// bloques: cuántos dice el nodo que encontró
 // falla(ms, métodos): si devuelve verdadero, ese pedido a la red se corta; sirve para tropiezos sueltos
 // historia: sin poner no hay mercado; {dias, precio(edad en días), cambios (cuántos en el último día)} es el archivo de la semana y el precio de ahora; 'no' es que no se puede leer
-export async function abre({edades=[3,14,20,31,40,46,58,66,75,82],red='ok',min='con',historia=null,ancho=342,pantalla=390,idioma='es',seg=3,entrada=false,recuerdo=null,usd=null,frases=null,voces=null,noche=false,falla=()=>false}={}){let guardado=null;
+export async function abre({edades=[3,14,20,31,40,46,58,66,75,82],red='ok',min='con',historia=null,ancho=342,pantalla=390,idioma='es',seg=3,entrada=false,recuerdo=null,usd=null,frases=null,voces=null,noche=false,bloques=23,falla=()=>false}={}){let guardado=null;
  let ya=INICIO,cola=[],id=0;const s0=INICIO/1e3,ed=[...edades];while(ed.length<40)ed.push(ed.at(-1)+7);
  const tras=(f,ms=0)=>{cola.push({id:++id,t:ya+ms,f});return id},corta=i=>{cola=cola.filter(q=>q.id!==i)};
  const el=()=>{const c=new Set,o={dataset:{},childNodes:[],style:{},value:'',textContent:'',hidden:false,attrs:{},oye:{},addEventListener(t,f){(o.oye[t]??=[]).push(f)},after(x){o.sigue=x},setAttribute(k,v){o.attrs[k]=String(v)},getAttribute:k=>o.attrs[k]??null,removeAttribute(k){delete o.attrs[k]},hasAttribute:k=>k in o.attrs,
@@ -27,7 +28,7 @@ export async function abre({edades=[3,14,20,31,40,46,58,66,75,82],red='ok',min='
   if(/rpc\.quai/.test(u)){if(red==='carga')return new Promise(()=>{});if(red==='cae')caido();const b=JSON.parse(o.body);if(falla(ya-INICIO,[b].flat().map(x=>x.method)))caido();return J(Array.isArray(b)?b.map(rpc):rpc(b))}
   if(/semana/.test(u)&&historia?.dias)return J(semana());if(/usd/.test(u)&&usd)return J({v:1,usd,t:s0-60,de:['a','b','c']});if(/semana|usd/.test(u))caido();
   if(min==='carga')return new Promise(()=>{});if(min==='no'||min==='cayo'&&ya-INICIO>5e3)caido();const con=min==='con';
-  if(/stats/.test(u))return J({...(min==='mudo'?{}:{workersConnected:con?7:0,workersTotal:con?9:0}),hashrate:con?4.21e9:0,sharesValid:con?9120:0,sharesStale:con?80:0,sharesInvalid:con?4:0,blocksFound:con?23:0,blockHeight:ALTURA,uptime:3*86400});
+  if(/stats/.test(u))return J({...(min==='mudo'?{}:{workersConnected:con?7:0,workersTotal:con?9:0}),hashrate:con?4.21e9:0,sharesValid:con?9120:0,sharesStale:con?80:0,sharesInvalid:con?4:0,blocksFound:con?bloques:0,blockHeight:ALTURA,uptime:3*86400});
   if(/workers/.test(u))return J({workers:con?[{address:'0x00'+'1'.repeat(38),name:'r1',isConnected:true,hashrate:6e8,sharesValid:1000,sharesStale:9,sharesInvalid:0}]:[]});if(/blocks/.test(u))return J({blocks:[]});caido()};
  const B=new Proxy({voz:!!recuerdo?.pagina?.voz,habla(v){this.voz=v},fijo:false,sigue:null,sent:false,g:null,anda:false},{get:(o,k)=>k in o?o[k]:(k==='hueco'?()=>null:k==='dice'?o=>void dichos.push(o):k==='G'?o.G={}:()=>{}),set:(o,k,v)=>(o[k]=v,true)});
  const S={document:doc,location:{search:'?quieto&idioma='+idioma},localStorage:{getItem:()=>recuerdo&&JSON.stringify(recuerdo),setItem(k,v){guardado=[k,JSON.parse(v)]},removeItem(){}},navigator:{onLine:true,languages:[]},matchMedia:q=>({matches:/dark/.test(q)&&noche}),innerWidth:pantalla,innerHeight:844,scrollY:0,addEventListener(){},removeEventListener(){},performance:{now:()=>ya-INICIO},fetch:pide,setTimeout:tras,clearTimeout:corta,setInterval(){},ResizeObserver:class{observe(){}},AbortController,URLSearchParams,URL,B,Voz:{calla(){},prende(){},apaga(){}},vuelve(){},console};

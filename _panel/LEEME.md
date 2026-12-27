@@ -28,7 +28,8 @@ No hace falta instalar nada ni tener internet para armar. Con las mismas fuentes
 | `pruebas/cajas-y-orden.mjs` | las dos cajas de «Cambiar» y las cinco columnas, el orden de las secciones con y sin nodo propio, el nudo de «estás acá» y que no tenga el color del punto de la red, los dólares y los renglones del recibo, y las barras de «Dos maneras»; se corre igual |
 | `pruebas/dibujo.mjs` | que la página traiga la pieza que dibuja al bichito y la prenda, y que si falta o falla queden las letras; se corre igual |
 | `pruebas/voz.mjs` | cuándo se pide el banco de la voz, qué voz habla, qué no se dice nunca y el parlante; se corre igual |
-| `pruebas/cobertura-voz.mjs` | qué frases en castellano salen enteras con la voz grabada y qué palabras faltan, y `SIN_GRABAR`, la lista de las que dice el aparato con su motivo (hoy vacía). `voz.mjs` lo usa: un texto sin tomas y fuera de la lista da rojo. `node _panel/pruebas/cobertura-voz.mjs . --frases` las lista |
+| `pruebas/cobertura-voz.mjs` | qué frases en castellano salen enteras con la voz grabada y qué palabras faltan, y `SIN_GRABAR`, la lista de las que dice el aparato con su motivo (hoy, las frases propias de cada número, que tienen palabras sin grabar). `voz.mjs` lo usa: un texto sin tomas y fuera de la lista da rojo. `node _panel/pruebas/cobertura-voz.mjs . --frases` las lista |
+| `pruebas/frases.mjs` | lo que se dice con palabras, en los seis idiomas: qué límite pasó la calculadora, «dos semanas o más», «100 o más» bloques, la frase propia de cada número y que no falte ningún texto; se corre igual |
 | `pruebas/estilo.mjs` | qué color y qué medida le tocan a cada cosa según las hojas de la página, a un ancho y de día o de noche; lo usan `cajas-y-orden.mjs` y `arreglos.mjs` |
 | `pruebas/mundo.mjs` | el documento mínimo y la red inventada que usan las pruebas |
 | `pruebas/red-y-mineria.mjs` | qué muestran «La red» y «Minería» con datos, sin datos, con la red frenada y sin mineros; se corre con `node`, sin instalar nada |
@@ -106,4 +107,4 @@ Son los números con que la página dice «anda lenta», «está frenada», «qu
 | `movido` | más cambios en 24 horas que en tres de cada cuatro días de los últimos 60 | 204 | 63 |
 
 El paso viene cambiando: el 23/12 el promedio de 48 días era 5,53 s, el de una semana 6,93 s y el de las últimas 12 horas 7,40 s.
-Conviene volver a medir cada tanto.
+Conviene volver a medir cada tanto. `bloques` y `medido` van en la explicación de «Lo normal es cada»: se cambian junto con `paso`.

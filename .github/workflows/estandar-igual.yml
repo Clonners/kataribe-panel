@@ -23,3 +23,4 @@ jobs:
       - run: node _panel/pruebas/voz.mjs
       - run: node _panel/pruebas/curva.mjs
       - run: node _panel/pruebas/curva-neutra.mjs
+      - run: node _panel/pruebas/frases.mjs
