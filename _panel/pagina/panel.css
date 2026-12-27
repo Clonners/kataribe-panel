@@ -95,7 +95,7 @@ html.js #sin,html:not(.js) #lienzo{display:none}
  #directo{display:grid;grid-template-columns:5fr 7fr;column-gap:64px;align-items:center}#directo>.habla{grid-column:1/-1}#directoc>.barras{margin-top:0}
  #nodo{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:center}#nodo>*{grid-column:1/-1}#nodo>.titulo{grid-column:1}#nodo>.seg{grid-column:2;margin:0}
  /* con el precio marcado, su fondo sale 8 px: no llega a la pastilla del cambio */
- #precio{margin-bottom:22px}#usd{display:inline-block;margin-right:18px}#mercado #dia{vertical-align:middle;margin-top:0}
+ #precio{margin-bottom:22px}#usd{display:inline-block;margin-right:18px}#usd::after{bottom:0}/* acá debajo está la curva: la zona crece hacia arriba */#mercado #dia{vertical-align:middle;margin-top:0}
  .habla .tx{text-wrap:balance}.mins i{width:18px;height:18px}.mins{gap:10px 11px}
  .sinp{max-width:1120px;padding:30px 48px 60px}.sinp .dos{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 64px}
 }
