@@ -14,3 +14,5 @@
 /* 4 · Zonas de toque de 44 px, y el foco del monto con un borde que se ve sobre crema */
 .conv .caja input { min-height:44px; }
 .conv .caja:has(input:focus) { outline-color:var(--tinta); }
+.cuantos[data-x] { position:relative; }
+.cuantos[data-x]::after { content:''; position:absolute; left:0; right:0; top:50%; height:44px; margin-top:-22px; }

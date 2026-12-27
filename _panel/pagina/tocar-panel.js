@@ -7,8 +7,8 @@ const conDato=k=>hay(FALTA[k])&&(k==='directo'?hay('red')&&D.red.qiQuai>0:k==='d
 function toques(){for(const[s,k]of[['#precio','precio'],['#usd','usd'],['#dia','dia']]){const e=$(s),si=conDato(k);if(si===(e.dataset.x===k&&e.hasAttribute('tabindex')))continue;if(si){e.dataset.x=k;e.setAttribute('tabindex','0');e.setAttribute('role','button')}else{delete e.dataset.x;e.removeAttribute('tabindex');e.removeAttribute('role')}}}
 // De qué lecturas sale cada explicación: con una vieja, o sin conexión, se dice eso y ningún número
 const SALE={usd:['dex','usd'],directo:['dex','red'],gan:['red','nodo']},capa=k=>k==='nodo'?nodoVe():D[k];
-function cuentaDe(k){if(!D.conex)return{t:T('h.sinred')};const q=(SALE[k]||[FALTA[k]]).find(c=>capa(c)?.est==='viejo');
- return q==='nodo'?{t:k==='pool'?explica(k).t:T('x.nodo.cayo')}:q?{t:T('h.viejo',{x:durL(AHORA()-capa(q).leido)}),est:q}:explica(k)}
+function cuentaDe(k,sinReloj){if(!D.conex)return{t:T('h.sinred')};const q=(SALE[k]||[FALTA[k]]).find(c=>capa(c)?.est==='viejo');
+ return q==='nodo'?{t:k==='pool'?explica(k,sinReloj).t:T('x.nodo.cayo')}:q?{t:T('h.viejo',{x:durL(AHORA()-capa(q).leido)}),est:q}:explica(k,sinReloj)}
 // La frase corta es la que nombra lo que tocaste; las demás van a «¿Qué más?». Si el lugar tocado ya la dice entera, se pasa a la que sigue
 const cifras=t=>(t.match(/\d[\d.,\s\u00a0\u202f]*\d|\d/g)||[]).map(s=>s.replace(/\D/g,'')),liso=t=>t.replace(/\s/g,'');
 function reparte(el,num){const k=el.dataset.x,r=cuentaDe(k),l=frases(r.t),q=r.q?[r.q]:[];if(!r.det)return{t:r.t};
@@ -29,8 +29,8 @@ function explicaEl(el){const M=window.CONTAME,h=B.hueco();if(h){B.cierra();if(h.
 G.addEventListener('pointerup',e=>{dedo=[e.clientX,e.clientY,performance.now()]},true);
 G.addEventListener('pointermove',e=>{if(Curva.en&&(e.pointerType!=='mouse'||e.buttons))callaMascara()});
 G.addEventListener('keydown',e=>{if(/^(Arrow|Home$|End$)/.test(e.key))callaMascara()});
-// Si cambia lo que se está explicando (otro período, otro nodo, otro precio, se cortó la conexión), lo dicho ya no vale y se cierra. Que corra la edad no lo cambia
-const clave=c=>c.est||(c.t||'').replace(/\d[\d.,\s\u00a0\u202f]*\p{L}*/gu,''),huella=k=>[X.l,E.R,E.x,E.dir,E.ve,FALTA[k]==='dex'&&hay('dex')?P():'',conDato(k),clave(cuentaDe(k))].join();
+// Si cambia lo que se está explicando (otro período, otro nodo, otro minero, otra cifra, se cortó la conexión), lo dicho ya no vale y se cierra. Que corra el reloj no lo cambia: esas cifras, por su nombre, están en DEL_RELOJ
+const huella=k=>{const c=cuentaDe(k,true);return[X.l,E.R,E.x,E.dir,E.ve,E.min?.q,FALTA[k]==='dex'&&hay('dex')?P():'',k==='costo'?mercado().hondo:'',conDato(k),c.est||c.t+(c.q||'')].join()};
 // La pista: una sola vez en la vida de este aparato, con el precio de ahora a la vista y nada más abierto
 const PISTA='kataribe.mascara.pista';let sinPista=false;try{sinPista=localStorage.getItem(PISTA)==='si'}catch{sinPista=true}
 function pista(){const M=window.CONTAME;if(sinPista||!M||M.abierto||B.hueco()||document.hidden||!vivo('dex')||!conDato('precio')||scrollY>=40||RAIZ.hasAttribute('data-ka-entrada')||$('.ka-entrada')||$('dialog[open]')||document.fonts?.status==='loading'||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName))return;
