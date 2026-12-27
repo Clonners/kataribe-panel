@@ -241,7 +241,7 @@ html.js #sin,html:not(.js) #lienzo{display:none}
 @media (max-width:380px){.mins{gap:6px}.mins i{width:13px;height:13px}}
 @media (max-width:350px){.mins i{width:11.5px;height:11.5px}.cuenta .fila{gap:0 10px;font-size:15px}.sale .g{font-size:32px}.sale .g.larga>span{font-size:24px}.cols{gap:3px}.cols em{font-size:13px}.cols b{font-size:14px}.sinp{padding-left:18px;padding-right:18px}.sint{font-size:14px}.sint th,.sint td{padding-left:4px}.sint th{font-size:13px}}
 @media (min-width:1000px){
- html{scroll-padding-top:82px}#temas a{align-items:center;gap:9px}
+ html{scroll-padding-top:82px}/* el nombre y su dato, en el mismo renglón: apoyan los dos en la línea de base */#temas a{display:grid;align-content:center;align-items:baseline;gap:9px}#temas span{grid-area:1/1}#temas b{grid-area:1/2}
  .tema{margin-top:64px;scroll-margin-top:92px}#mercado,.primero-nodo #mineria{margin-top:0}.primero-nodo #mercado{margin-top:64px}
  .banda{margin:0 0 26px}
  /* Arriba, dos columnas que empiezan y terminan juntas: la curva y las columnas de costos crecen hasta el pie. Abajo, cada sección a todo el ancho */
