@@ -30,5 +30,11 @@ const copia=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'panel-'));for(con
 caso('armar falla y la nombra si la página enlaza una pieza que no existe',()=>{const d=copia();try{assert.equal(corre(d).status,0,corre(d).stderr);for(const f of['brand/dragon1-pestana-claro.svg','brand/dragon1-app-180.png','site.webmanifest','app/app.js','sw.js']){fs.renameSync(path.join(d,f),path.join(d,'x'));const r=corre(d);assert.notEqual(r.status,0,f);assert.ok(r.stderr.includes(f),`${f}: ${r.stderr.slice(0,200)}`);fs.renameSync(path.join(d,'x'),path.join(d,f))}
  const g=path.join(d,'_panel/armar.mjs');fs.writeFileSync(g,fs.readFileSync(g,'utf8').replace('brand/dragon1-app-180.png','brand/favicon.svg'));const r=corre(d);assert.notEqual(r.status,0);assert.ok(r.stderr.includes('brand/favicon.svg'),r.stderr.slice(0,200))}finally{fs.rmSync(d,{recursive:true,force:true})}});
 
+// Las zonas del dedo se miden de verdad en el navegador; esto cuida que nadie las achique sin darse cuenta
+caso('el monto, el precio en dólares y dar vuelta llegan a 44 px, y el foco del monto se ve sobre crema',()=>{const css=[...fs.readFileSync(path.join(RAIZ,'index.html'),'utf8').matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n'),regla=s=>[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m=>m[1].replace(/\/\*[\s\S]*?\*\//g,'').split(',').some(x=>x.trim()===s)).map(m=>m[2]).join(';');
+ const caja={de:'label',clases:['caja'],padre:{de:'div',id:'conv',clases:['conv']}};assert.equal(estilo({de:'input',id:'cant',padre:caja})['min-height'],'44px');
+ assert.match(regla('.usd::after'),/height:44px/);assert.match(regla('.hoy[data-x]::after'),/inset:0 0 -7px/,'la pastilla no se mete en la zona del precio en dólares');const d=estilo({de:'button',id:'dar',clases:['dar']});assert.equal(d.width,'44px');assert.equal(d.height,'44px');
+ const foco=[...css.matchAll(/\.caja:has\(input:focus\)\s*\{([^}]*)\}/g)].map(m=>/outline(?:-color)?:[^;]*(var\(--[\w-]+\))/.exec(m[1])?.[1]).filter(Boolean).at(-1);assert.equal(foco,'var(--tinta)');});
+
 let mal=0;for(const[n,f]of casos)try{await f();console.log('bien',n)}catch(e){mal++;console.log('MAL ',n,'·',String(e.message).split('\n').slice(0,5).join(' ').slice(0,400))}
 console.log(`${casos.length-mal} de ${casos.length} casos bien`);process.exitCode=mal?1:0;
