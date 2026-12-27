@@ -16,9 +16,10 @@ No hace falta instalar nada ni tener internet para armar. Con las mismas fuentes
 | `pagina/panel.html`, `pagina/panel.css` | el armado, y lo que el estándar no trae: cómo se acomoda esta página |
 | `pagina/textos.{js,json}` | todo lo que dice, en seis idiomas |
 | `pagina/panel.js` | escribe los datos en la página |
-| `pagina/cuadro.js` | el cuadro que explica el número que tocaste: qué dice, dónde se abre y de dónde sale el dato |
-| `pagina/dragon.js` | el dragón, sólo donde falta algo: sin conexión, una lectura que no se pudo hacer o nadie minando. Quieto si el aparato pide menos movimiento o si la pieza falla |
-| `pagina/panel-nuevo.css`, `pagina/panel-puntos.css` | la cara nueva (olas, tarjetas, gráficos, dragón) y la marca de «estás acá» con el signo de aviso. Van al final, en ese orden |
+| `pagina/tocar-panel.js`, `pagina/tocar-panel.css` | la máscara que explica lo que tocaste: qué frase dice, dónde y cuándo se cierra. La máscara y su globo son del estándar |
+| `pagina/cuadro.js` | el cuadro que abre «¿Qué más?»: el resto de la explicación y de dónde sale el dato |
+| `pagina/dragon.js` | el dragón, sólo donde falta algo: sin conexión, una lectura que no se pudo hacer o nadie minando. Quieto si el aparato pide menos movimiento, si la pieza falla o mientras la máscara habla |
+| `pagina/panel-nuevo.css`, `pagina/panel-puntos.css` | la cara nueva (olas, tarjetas, gráficos, dragón) y la marca de «estás acá» con el signo de aviso. Después de `estilo.css`: `panel-nuevo.css`, `tocar.css`, `tocar-panel.css`, `panel-puntos.css` |
 | `pagina/{memoria,ayudas,arranque}.js` | lo que recuerda el aparato, las ayudas y el arranque |
 | `estatica.mjs`, `muestra.json` | la página sin programa |
 | `pruebas/cambio-y-filas.mjs` | la línea de cambio bajo el precio, las filas que se tocan enteras, los dos botones de arriba (idioma y luz), que ninguna explicación se abra sola ni la página hable y que la página dé una sola respuesta sin lectura; se corre igual |
@@ -28,6 +29,8 @@ No hace falta instalar nada ni tener internet para armar. Con las mismas fuentes
 | `pruebas/cajas-y-orden.mjs` | las dos cajas de «Cambiar» y las cinco columnas, el orden de las secciones con y sin nodo propio, la marca de «estás acá» y que no se confunda con el aviso de la red, los dólares y los renglones del recibo, y las barras de «Dos maneras»; se corre igual |
 | `pruebas/dibujo.mjs` | que el dragón salga sólo donde falta algo y uno por motivo, que quede quieto con «reducir movimiento», y que si la pieza falta o falla quede el dibujo y la página siga; se corre igual |
 | `pruebas/frases.mjs` | lo que se dice con palabras, en los seis idiomas: qué límite pasó la calculadora, «dos semanas o más», «100 o más» bloques, la frase propia de cada número y que no falte ningún texto; se corre igual |
+| `pruebas/guardas.mjs` | los colores de ganar y perder con su valor, el foco al cerrar el cuadro, el nodo recordado, lo que manda un nodo ajeno, tocar la curva y que `armar.mjs` falle si falta una pieza enlazada; se corre igual |
+| `pruebas/mascara.mjs` | la máscara: sin dato no se toca, dato viejo dicho sin su número, nunca dos cosas abiertas, ninguna frase en dos lugares, la pista una sola vez y los seis idiomas; se corre igual |
 | `pruebas/estilo.mjs` | qué color y qué medida le tocan a cada cosa según las hojas de la página, a un ancho y de día o de noche; lo usan `cajas-y-orden.mjs` y `arreglos.mjs` |
 | `pruebas/mundo.mjs` | el documento mínimo y la red inventada que usan las pruebas |
 | `pruebas/red-y-mineria.mjs` | qué muestran «La red» y «Minería» con datos, sin datos, con la red frenada y sin mineros; se corre con `node`, sin instalar nada |
@@ -41,6 +44,7 @@ No hace falta instalar nada ni tener internet para armar. Con las mismas fuentes
 |---|---|
 | `_estandar/estandar/piezas/{marca,piezas,estilo}.css` | colores, letras, medidas y el aspecto de cada pieza |
 | `_estandar/estandar/piezas/letra/` | las letras; `armar.mjs` las copia a `letra/` y a `fonts/` |
+| `_estandar/estandar/piezas/tocar.js`, `tocar.css`, `careta.svg` | la máscara que explica y su globo |
 | `_estandar/estandar/piezas/logo.svg` | el logo |
 | `_estandar/estandar/piezas/dragon-quieto.svg`, `dragon-vivo.js` | el dragón: el dibujo que viene en la página y la pieza que lo mueve |
 | `_estandar/estandar/piezas/dibujo/` | las olas y el signo de aviso; `armar.mjs` los mete adentro de las hojas |
@@ -52,7 +56,7 @@ después se corre `armar.mjs`. Son dos controles y van juntos: `estandar-igual` 
 `panel.css` va después de las hojas del estándar. Ahí va sólo lo propio de esta página; un color o una pieza nueva, no.
 
 El estándar trae también el programa de sus piezas. De
-ése esta página usa `curva.js` (la misma curva del Portal, con el puente `pagina/marca.js`) y `dragon-vivo.js`; lo demás es suyo y está en `pagina/`.
+ése esta página usa `curva.js` (la misma curva del Portal, con el puente `pagina/marca.js`), `dragon-vivo.js` y `tocar.js`; lo demás es suyo y está en `pagina/`.
 
 # Los datos, separados del dibujo
 

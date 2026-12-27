@@ -1,0 +1,34 @@
+// guardas.mjs — lo que se podía romper sin que ninguna prueba avisara: los colores de ganar y perder, el foco al cerrar, el nodo recordado, lo que escribe el nodo, tocar la curva y las piezas enlazadas.
+// Sin dependencias: node _panel/pruebas/guardas.mjs. Con otra carpeta como argumento prueba esa copia de la página.
+import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import vm from 'node:vm';import{spawnSync}from'node:child_process';
+import{abre,lee,llano,RAIZ}from'./mundo.mjs';import{estilo,lejos}from'./estilo.mjs';
+const casos=[],caso=(n,f)=>casos.push([n,f]),con=(o={})=>abre({historia:{dias:9,precio:()=>68},seg:5,...o});
+
+// Escritos acá a propósito: si alguien cambia el verde o el rojo en la hoja, tiene que venir a decirlo
+const COLOR={claro:{mas:'#0a6b51',menos:'#bc3309'},oscuro:{mas:'#5fd3a4',menos:'#ff9d78'}};
+const hoy=c=>({de:'button',id:'dia',clases:['hoy',...c],padre:{de:'div',id:'haymercado'}}),trazo=k=>({de:'path',clases:['l',k],padre:{de:'svg',padre:{de:'div',id:'graf',clases:['graf'],padre:{de:'div'}}}});
+caso('ganar es verde y perder es rojo, con su valor justo, y se distinguen',()=>{for(const tema of['claro','oscuro'])for(const ancho of[320,390,1280]){const o={tema,ancho},{mas,menos}=COLOR[tema];assert.equal(estilo(hoy(['sube']),o).color,mas);assert.equal(estilo(hoy(['baja']),o).color,menos);assert.equal(estilo(trazo('a'),o).stroke,mas);assert.equal(estilo(trazo('b'),o).stroke,menos);assert.ok(lejos(mas,menos)>150)}});
+caso('el precio grande y el cambio quieto no llevan verde ni rojo',()=>{for(const tema of['claro','oscuro'])for(const ancho of[320,1280]){const o={tema,ancho},malos=Object.values(COLOR[tema]),precio=estilo({de:'div',id:'precio',clases:['precio'],attrs:{'data-x':'precio'},padre:{de:'div',id:'haymercado',padre:{de:'body'}}},o);assert.ok(!malos.includes(precio.color),`${tema}: ${precio.color}`);assert.ok(!malos.includes(estilo(hoy(['quieta']),o).color))}});
+
+// El cuadro de verdad, sobre un documento mínimo: qué queda enfocado al cerrarlo
+const cuadro=()=>{const doc={activeElement:null},el=n=>{const c=new Set,o={n,hijos:[],attrs:{},style:{},offsetHeight:20,classList:{add:x=>c.add(x),remove:x=>c.delete(x),contains:x=>c.has(x)},setAttribute(k,v){o.attrs[k]=v},removeAttribute(k){delete o.attrs[k]},hasAttribute:()=>false,prepend(){},after(){},remove(){},insertAdjacentHTML(){},contains:x=>x===o||o.hijos.includes(x),focus(){doc.activeElement=o},getBoundingClientRect:()=>({top:0,bottom:0})};return o},
+  teclas=[],hechos=[];doc.createElement=()=>{const e=el('cuadro'),p={'.mas':el('mas'),'.tx':el('tx'),'.det':null};e.hijos=[p['.mas']];e.partes=p;e.firstChild=el('in');hechos.push(e);return e};
+ const S={document:doc,LIENZO:el('lienzo'),RAIZ:el('raiz'),QUIETO:true,ESC:()=>false,innerHeight:800,scrollBy(){},setTimeout(){},performance,requestAnimationFrame(){},T:k=>k,$:(q,e)=>e?e.partes[q]:null,addEventListener:(t,f)=>teclas.push(f)};
+ const B=vm.runInNewContext(lee('pagina/cuadro.js')+';B',S),de=el('dato'),otro=el('otro');return{B,doc,de,otro,hechos,abre(){B.dice({k:'x',t:'hola',tras:el('fila'),de,sigue(){}});return hechos.at(-1).partes['.mas']},escape:()=>teclas.forEach(f=>f({key:'Escape'}))}};
+caso('al cerrar el cuadro el foco vuelve al dato, si estaba adentro; si no, queda donde está',()=>{for(const como of['cierra','escape']){const c=cuadro(),mas=c.abre();assert.equal(c.de.attrs['aria-expanded'],'true');mas.focus();como==='cierra'?c.B.cierra():c.escape();assert.equal(c.doc.activeElement,c.de,como);assert.equal(c.de.attrs['aria-expanded'],undefined);assert.equal(c.B.hueco(),null);
+ const d=cuadro();d.abre();d.otro.focus();como==='cierra'?d.B.cierra():d.escape();assert.equal(d.doc.activeElement,d.otro,como)}});
+
+const MIO='https://example.com',boton=n=>({target:{closest:()=>({dataset:{n}})}}),escrito=async()=>{const q=await con({entrada:true});q.toca('#cual','click',boton('mio'));q.busca('#ndir').value=MIO;q.toca('#nodoc','submit');await q.hasta(q.ya+3e3);return q};
+caso('el nodo que escribiste queda guardado, y al volver se abre en él',async()=>{const q=await escrito();assert.equal(q.p.E.mia,MIO);assert.equal(q.guardado[1].pagina.nodo,MIO);const r=await con({recuerdo:q.guardado[1],entrada:true});assert.equal(r.p.E.ve,'mio');assert.equal(r.p.E.mia,MIO);await r.hasta(r.ya+3e3);assert.equal(r.p.D.nodo.mio?.est,'ok')});
+caso('olvidarlo lo borra de lo guardado',async()=>{const q=await escrito();q.toca('#nodoc','click',{target:{dataset:{h:'olvida'}}});assert.equal(q.p.E.mia,'');assert.ok(!('nodo'in q.guardado[1].pagina));assert.equal((await con({recuerdo:q.guardado[1]})).p.E.ve,'kata')});
+
+caso('lo que manda un nodo ajeno se escribe como texto, nunca como parte de la página',async()=>{const q=await con(),malo='<img src=x onerror=alert(1)>';q.p.D.nodo.kata.algo=[[malo,3,'2,14 PH/s'],['kawpow',4,'600 MH/s']];q.p.pinta();const h=q.html('#nodoc');assert.ok(h.includes('&lt;img src=x onerror=alert(1)&gt;'),'no está el nombre');assert.ok(!h.includes('<img'))});
+caso('tocar la curva la explica',async()=>{const q=await con();q.p.Curva.alEmpezar();q.p.Curva.alTocar();assert.equal(q.dichos.length,1);const s=q.dichos[0];assert.equal(llano(s.t),llano(q.p.explica('semana').t).slice(0,llano(s.t).length));assert.ok(s.mas);q.p.Curva.alEmpezar();q.p.Curva.alTocar();assert.equal(q.dichos.length,1,'tocarla de nuevo la cierra');assert.ok(!q.CONTAME.abierto);assert.equal(q.dichos[0].de,q.busca('#graf'))});
+
+// armar.mjs sobre una copia de esta página a la que le falta una pieza
+const copia=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'panel-'));for(const f of fs.readdirSync(RAIZ))if(f!=='.git')fs.cpSync(path.join(RAIZ,f),path.join(d,f),{recursive:true});return d},corre=d=>spawnSync(process.execPath,[path.join(d,'_panel/armar.mjs'),'--comprobar'],{encoding:'utf8'});
+caso('armar falla y la nombra si la página enlaza una pieza que no existe',()=>{const d=copia();try{assert.equal(corre(d).status,0,corre(d).stderr);for(const f of['brand/dragon1-pestana-claro.svg','brand/dragon1-app-180.png','site.webmanifest','app/app.js','sw.js']){fs.renameSync(path.join(d,f),path.join(d,'x'));const r=corre(d);assert.notEqual(r.status,0,f);assert.ok(r.stderr.includes(f),`${f}: ${r.stderr.slice(0,200)}`);fs.renameSync(path.join(d,'x'),path.join(d,f))}
+ const g=path.join(d,'_panel/armar.mjs');fs.writeFileSync(g,fs.readFileSync(g,'utf8').replace('brand/dragon1-app-180.png','brand/favicon.svg'));const r=corre(d);assert.notEqual(r.status,0);assert.ok(r.stderr.includes('brand/favicon.svg'),r.stderr.slice(0,200))}finally{fs.rmSync(d,{recursive:true,force:true})}});
+
+let mal=0;for(const[n,f]of casos)try{await f();console.log('bien',n)}catch(e){mal++;console.log('MAL ',n,'·',String(e.message).split('\n').slice(0,5).join(' ').slice(0,400))}
+console.log(`${casos.length-mal} de ${casos.length} casos bien`);process.exitCode=mal?1:0;

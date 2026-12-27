@@ -1,4 +1,4 @@
-// cuadro.js — la explicación escrita: tocás un dato y se abre justo abajo de su renglón. La página se corre; nada queda tapado.
+// cuadro.js — la explicación escrita: «¿Qué más?» del globo lo abre justo abajo del renglón que tocaste. La página se corre; nada queda tapado.
 // Sólo texto: no hay personaje ni sonido. Un cuadro a la vez, y no se abre ninguno sin que lo pidan.
 const B=(()=>{const ahora=()=>performance.now()/1e3,lim=(v,a,b)=>Math.max(a,Math.min(b,v)),suave=k=>1-(1-k)**3;
  // Un solo reloj de cuadros para lo que se mueve: anda mientras haya algo moviéndose y después no gasta nada

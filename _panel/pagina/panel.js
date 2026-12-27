@@ -50,7 +50,7 @@ function hero(){const e=D.dex.est,no=e==='no';$('#haymercado').hidden=no;$('#sin
  if(e==='lee'){$('#dia').hidden=$('#rango').hidden=$('#usd').hidden=false;pon('#edad',hueso(8));pon('#precio',leo(6));pon('#usd',leo(11));pon('#dia',leo(15));$('#dia').className='hoy quieta';return}
  const m=mercado(),s=n(m.p,2),d=m.d==null||Math.abs(m.d)<.001?0:m.d;$('#rango').hidden=$('#dia').hidden=false;pon('#edad',vivo('dex')&&!m.sin&&m.ult?`<span class="edad">${esc(T('n.edad',{x:dur(AHORA()-m.ult)}))}</span>`:vivo('dex')?`<span class="edad">${esc(T('n.leido',{x:dur(AHORA()-D.dex.leido)}))}</span>`:sello(D.dex));
  $('#precio').classList.toggle('larga',s.length>7);pon('#precio',`${s.slice(0,-3)}<small>${s.slice(-3)}</small><i>Quai</i>`);$('#usd').hidden=D.usd.est==='no';pon('#usd',m.usd!=null?`≈ ${usd(m.usd)}`:D.usd.est==='no'?'':leo(11));
- const c=$('#dia'),en=c.classList.contains('en');c.className='hoy'+(d>0?'':d<0?' baja':' quieta')+(en?' en':'');pon('#dia',m.sin&&D.dex.h==='lee'?leo(15):m.d==null?`<span>${esc(T('x.falta.'+E.R))}</span>`:cambio(m.d)+`<span>${esc(E.R===1?T('x.undia'):T('x.en',{x:T('n.semana')}))}</span>`)}
+ const c=$('#dia'),en=c.classList.contains('en');c.className='hoy'+(d>0?' sube':d<0?' baja':' quieta')+(en?' en':'');pon('#dia',m.sin&&D.dex.h==='lee'?leo(15):m.d==null?`<span>${esc(T('x.falta.'+E.R))}</span>`:cambio(m.d)+`<span>${esc(E.R===1?T('x.undia'):T('x.en',{x:T('n.semana')}))}</span>`)}
 // ——— La curva. Escalones de verdad: el precio sólo cambia cuando alguien cambia Qi.
 // La dibuja la pieza del estándar, la misma del Portal; acá sólo se le dan los datos. Mientras el precio cambia, el último escalón va de a poco del valor viejo al nuevo
 const G=$('#graf');G.dataset.x='semana';
@@ -147,11 +147,11 @@ addEventListener('scroll',espia,{passive:true});
 function banda(){const e=$('#banda'),v=!D.conex;e.hidden=!v;$('#bandat').textContent=v?T('x.sin'):''}
 // La punta de la curva: llena si el precio es un dato comprobado de ahora, hueca si no
 let _lleno=false;Curva.lleno=()=>!!(Curva.lista()&&vivo('dex'));
-function pinta(){hero();calcula();hoyMercado();laRed();mineria();minero();barra();banda();dragones();espia();const l=Curva.lleno();if(l!==_lleno){_lleno=l;Curva.en||grafico()}}
+function pinta(){hero();calcula();hoyMercado();laRed();mineria();minero();barra();banda();dragones();espia();repasaMascara();const l=Curva.lleno();if(l!==_lleno){_lleno=l;Curva.en||grafico()}}
 function rotulos(){document.documentElement.lang=X.l==='zh'?'zh-Hans':X.l;for(const e of $$('[data-t]'))e.textContent=/_t\.|x\.dir|x\.min\.bus|x\.nodo\.ver/.test(e.dataset.t)?M(T(e.dataset.t)):T(e.dataset.t);for(const e of $$('[data-ta]'))e.setAttribute('aria-label',T(e.dataset.ta));for(const e of $$('[data-tl]'))e.setAttribute('aria-label',T(e.dataset.tl));$('#bidioma').textContent=X.l.toUpperCase();$('#bidioma').setAttribute('aria-label',T('a.idioma')+': '+IDI[X.l]);nombraLuz();$$('#rango button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===E.R))}
 const NOCHE=matchMedia('(prefers-color-scheme: dark)'),esOscuro=()=>(luzPuesta()||(NOCHE.matches?'oscuro':'claro'))==='oscuro',nombraLuz=()=>$('#bluz').setAttribute('aria-label',T(esOscuro()?'a.aclara':'a.oscurece'));
 const IDI={es:'Español',en:'English',pt:'Português',ru:'Русский',ja:'日本語',zh:'中文'};
-const idioma=l=>{const v=lee(E.cant);B.tira();X.l=l;MEM.idioma=l;guarda();if(v>0)E.cant=n(v,8,0);$('#cant').value=E.cant;rotulos();pinta();ALID.forEach(f=>f());grafico()};
+const idioma=l=>{const v=lee(E.cant);B.tira();X.l=l;MEM.idioma=l;guarda();callaMascara();if(v>0)E.cant=n(v,8,0);$('#cant').value=E.cant;rotulos();pinta();ALID.forEach(f=>f());grafico()};
 // ——— Hablar: siempre al lado de lo que explica
 const di=o=>{o.t=o.t.replace(/ (\S{1,4})$/,N+'$1');return B.dice(o)},ancla=el=>el===G||/^(precio|usd|dia)$/.test(el.id)?$('#rango'):ESC()&&el.closest('.tres')||/* en ancho los datos van en fila: se explica debajo de la fila entera */el.closest('.fila,.titulo,.cuantos,.g,.r1')||el;
 // «¿Qué más?» dice además el nombre exacto de la fuente (lo que hoy está en «cómo lo sé»), con el mismo nudo: lleno si es de ahora, hueco si no
@@ -159,10 +159,10 @@ const FUENTE={saldo:()=>'rpc.quai.network',dex:()=>'Quainance · rpc.quai.networ
 // Se toca la fila entera: vale por su único dato. Un botón, un enlace o un campo de adentro hace lo suyo
 const dato=t=>{const x=t.closest('[data-x]'),f=x?null:t.closest('.fila'),d=f?$$('[data-x]',f):[];return x||(d.length===1?d[0]:null)},zona=x=>{const f=x.closest('.fila');return f&&dato(f)===x?f:x};
 const conFuente=(k,det)=>det&&det.replace(/<\/i>[^]*$/,()=>'</i>'+esc(FUENTE[k==='usd'?'usd':k==='gan'?'saldo':FALTA[k]]()));
-function explicaEl(el){const h=B.hueco();if(h&&h.de===el)return B.cierra();const k=el.dataset.x,r=explica(k),o={k,tras:ancla(el),de:el};di({...o,t:r.t,det:r.det,sigue:r.q&&(()=>di({...o,t:r.q,det:conFuente(k,r.det)}))})}
+// Qué se abre al tocarlo está en tocar-panel.js
 document.addEventListener('click',e=>{if(e.target.closest('a,button,input,select,textarea,label,summary,.habla'))return;const x=dato(e.target);if(x&&x!==G)explicaEl(x)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-x]')&&e.target!==G){e.preventDefault();explicaEl(e.target)}});
-const aca=(s,t)=>{E.toco={c:s.id,t,y:scrollY};espia()},lleva=s=>{const e=$(s);B.tira();/* de golpe: si se fuera de a poco, se mediría con el hueco todavía abierto */B.baja(e.getBoundingClientRect().top-(ESC()?86:16));const f=e.closest('.tema')||e;f.focus({preventScroll:true});aca(f,performance.now())/* sólo acá la página se está moviendo sola */};
+const aca=(s,t)=>{E.toco={c:s.id,t,y:scrollY};espia()},lleva=s=>{const e=$(s);callaMascara();B.tira();/* de golpe: si se fuera de a poco, se mediría con el hueco todavía abierto */B.baja(e.getBoundingClientRect().top-(ESC()?86:16));const f=e.closest('.tema')||e;f.focus({preventScroll:true});aca(f,performance.now())/* sólo acá la página se está moviendo sola */};
 // Donde tocás o escribís es donde estás, aunque esa sección sea corta y a la altura de los ojos haya quedado otra
 for(const t of['click','focusin'])document.addEventListener(t,e=>{const s=e.target.closest?.('.tema');if(s)aca(s)},true);
 
@@ -177,7 +177,7 @@ function precio(a){if(!mercado().sin&&!document.hidden){E.de=a;E.tseg=Math.min(D
 function llegoPrecio(){const p=hay('dex')?P():null,a=_pre;if(p!=null)_pre=p;pinta();if(a!=null&&p!=null&&Math.abs(p/a-1)>1e-9)precio(a);else if(!Curva.en)grafico()}
 function llegoConexion(){if(!D.conex)B.cierra();pinta();dibujaTira()}
 // ——— Botones y formularios
-$('#rango').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b||+b.dataset.r===E.R)return;const h=B.hueco();if(h&&/^(precio|dia|semana)$/.test(h.k))B.cierra();E.R=+b.dataset.r;fresca();rotulos();hero();grafico()});
+$('#rango').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b||+b.dataset.r===E.R)return;const h=B.hueco();if(h&&/^(precio|dia|semana)$/.test(h.k))B.cierra();E.R=+b.dataset.r;fresca();rotulos();hero();repasaMascara();grafico()});
 // Dar vuelta: lo que ibas a recibir pasa a ser lo que vendés. Si no hay cuenta, cambia el sentido y queda lo escrito
 $('#dar').addEventListener('click',()=>{const c=E.x==null?null:cuenta(E.x),s=c&&n(c.q,decs(c),0);E.dir=E.dir==='qi'?'quai':'qi';if(s&&lee(s)>0)$('#cant').value=E.cant=s;const h=B.hueco();h&&h.k==='calc'&&B.cierra();calcula()});
 $('#cant').addEventListener('input',e=>{E.cant=e.target.value;const h=B.hueco();if(h&&h.k==='calc')B.cierra();calcula()});$('#cant').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
@@ -202,4 +202,4 @@ $('#idiomas').addEventListener('click',e=>{const d=$('#idiomas');if(e.target===d
 // Un toque pone la otra luz. Quien nunca eligió sigue la de su aparato, también si cambia con la página abierta
 $('#bluz').onclick=()=>{MEM.tema=esOscuro()?'claro':'oscuro';alumbra(MEM.tema);guarda();nombraLuz()};NOCHE.onchange=()=>nombraLuz();
 // Tocar la curva la explica; tocarla de nuevo cierra lo que abrió
-{let era=null;Curva.alEmpezar=()=>{era=B.hueco();B.cierra()};Curva.alTocar=()=>{const h=era;era=null;if(!h||h.de!==G)explicaEl(G)}}
+{let era=null;Curva.alEmpezar=()=>{era=B.hueco()?.de||window.CONTAME?.de||null;B.cierra();callaMascara()};Curva.alTocar=()=>{const h=era;era=null;if(h!==G)explicaEl(G)}}

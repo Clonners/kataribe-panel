@@ -1,0 +1,56 @@
+/* tocar.css — tocás un número y la máscara lo cuenta, escrito. Va DESPUÉS de estilo.css. Sólo colores ya aprobados.
+   La misma hoja en el Portal y en el Panel: lo que sea de un solo sitio va en la hoja de ese sitio. */
+
+/* A · La careta */
+.careta { display:block; overflow:visible; fill:none; stroke:none; }
+.careta .cara { fill:#FFF3DB; stroke:#231A35; stroke-width:15; }
+.careta .cachete, .careta .lengua { fill:#FFB83D; }
+.careta .ojo { fill:#231A35; transform-box:fill-box; transform-origin:center; }
+.careta .labio { fill:#231A35; stroke:#231A35; stroke-width:12; stroke-linecap:round; stroke-linejoin:round; }
+.mira, .mira .ojos { transition:transform .45s cubic-bezier(.3,.7,.3,1); }
+.mira { transform:translate(calc(var(--mx,0) * 9px), calc(var(--my,0) * 7px)); }
+.mira .ojos { transform:translate(calc(var(--mx,0) * 7px), calc(var(--my,0) * 6px)); }
+.careta .ojo { animation:parpadea 5.2s infinite; }
+@keyframes parpadea { 0%, 95.5%, 100% { transform:none; } 97.5% { transform:scaleY(.1); } }
+
+/* B · La máscara que asoma */
+.masc { position:absolute; z-index:6; left:0; top:0; width:48px; height:44px; pointer-events:none; }
+.masc .careta { width:44px; height:37px; margin:3px 2px 4px; }
+.masc.llega .careta { animation:llega .46s cubic-bezier(.25,1.3,.45,1) both; }
+.masc.seva .careta { animation:seva .2s ease-in both; }
+@keyframes llega { from { opacity:0; transform:translateY(22px) scale(.8); } 40% { opacity:1; } }
+@keyframes seva { to { opacity:0; transform:translateY(-20px) scale(.8); } }
+
+/* C · El globo: papel, tinta y una sombra corrida, como una impresión de afiche. El dibujo lo hace tocar.js a la medida de la frase. */
+.globo { position:absolute; z-index:44; left:0; top:0; box-sizing:border-box; color:#231A35; transform-origin:var(--ox,50%) var(--oy,100%); }
+.globo[hidden], .pincel[hidden], .masc[hidden] { display:none; }
+.globo > svg.dib { position:absolute; left:0; top:0; width:1px; height:1px; overflow:visible; pointer-events:none; }
+.globo .sombra { fill:#E08A33; }
+.globo .papel { fill:#FFF3DB; stroke:#231A35; stroke-width:3; stroke-linejoin:round; }
+:root[data-theme="dark"] .globo .papel { stroke:#0E0918; }
+@media (prefers-color-scheme:dark) { :root:not([data-theme]) .globo .papel { stroke:#0E0918; } }
+.globo p { position:relative; margin:0; padding:15px 20px; font:500 19px/1.3 var(--titulo); letter-spacing:-.005em; text-wrap:balance; }
+.globo p b { font-weight:700; white-space:nowrap; }
+.globo.entra { animation:entra .38s cubic-bezier(.25,1.35,.45,1) both; }
+.globo.yendo { animation:sale .2s ease-in both; pointer-events:none; }
+@keyframes entra { from { opacity:0; transform:scale(.55); } 45% { opacity:1; } }
+@keyframes sale { to { opacity:0; transform:scale(.8); } }
+.globo i { font-style:normal; animation:letra .3s both; animation-delay:calc(var(--i) * 45ms + .03s); }
+@keyframes letra { from { opacity:0; } }
+
+/* D · La pincelada debajo del número */
+.pincel { position:absolute; z-index:4; overflow:visible; pointer-events:none; fill:#FFB83D; animation:pinta .55s .1s cubic-bezier(.4,0,.2,1) both; }
+.pincel.yendo { animation:seca .3s both; }
+@keyframes pinta { from { clip-path:inset(-4px 100% -4px -4px); } to { clip-path:inset(-4px -8px -4px -4px); } }
+@keyframes seca { to { opacity:0; } }
+
+/* E · Lo que se puede tocar: un botón transparente encima del número. El tamaño y el lugar los pone tocar.js. */
+.con-cuenta { position:relative; }
+button.cuenta { position:absolute; z-index:3; box-sizing:border-box; margin:0; padding:0; border:0; border-radius:12px; background:none; appearance:none; cursor:help; -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:background-color .15s; }
+button.cuenta[hidden] { display:none; }
+[data-montos="ocultos"] button.cuenta { visibility:visible; pointer-events:auto; }   /* la página esconde el monto; el lugar de tocar sigue */
+button.cuenta:focus-visible { outline:3px solid var(--tinta); outline-offset:-1px; }
+@media (hover:hover) { button.cuenta:hover { background:#FFB83D3D; } button.cuenta.dibujo:hover { background:#FFB83D1A; } }
+
+@media (prefers-reduced-motion:reduce) { .careta .ojo, .globo, .globo i, .pincel, .masc .careta { animation:none !important; } .mira, .mira .ojos, button.cuenta { transition:none; } }
+@media print { .globo, .pincel, .masc, button.cuenta { display:none; } }
