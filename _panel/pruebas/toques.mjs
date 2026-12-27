@@ -44,7 +44,7 @@ const MIDE=`(${()=>{
    if(!CONTAME.abierto)return{que:'se cerró solo',ms:T.ms};const G=caja(g.getBoundingClientRect()),papel=g.querySelector('.papel'),P=caja(papel.getBoundingClientRect()),M=caja(m.getBoundingClientRect()),de=CONTAME.de;
    const dibujo=q=>{for(let y=q.y0+1;y<q.y1;y+=3)for(let x=q.x0+1;x<q.x1;x+=3)if(papel.isPointInFill(new DOMPoint(x-G.x0,y-G.y0)))return true;return false};
    return{que:'globo',ms:T.ms,suyo:de===mio||nombre(de)===nombre(mio),hoja:scrollY,dice:g.querySelector('p').textContent,ancho:Math.round(G.x1-G.x0),
-    roza:$$('main :is(.pill,.boton,button,.seg),nav a').filter(e=>ve(e)&&!e.closest('.globo')).filter(e=>{const q=caja(e.getBoundingClientRect());return pisa(G,q)||dibujo(q)}).map(e=>(e.getAttribute('aria-label')||e.textContent).trim().slice(0,30)),
+    roza:$$('main :is(.pill,.boton,button,.seg,#dia),nav a').filter(e=>ve(e)&&e!==de&&!e.closest('.globo')).filter(e=>{const q=caja(e.getBoundingClientRect());return pisa(G,q)||dibujo(q)}).map(e=>(e.getAttribute('aria-label')||e.textContent).trim().slice(0,30)),
     tapaNumero:de.id!=='graf'&&letras(numero(de)).some(l=>pisa(G,{...l,y0:l.y0+(l.y1-l.y0)*.2,y1:l.y1-(l.y1-l.y0)*.2})),
     entra:G.x0>=0&&G.x1<=document.documentElement.clientWidth&&G.y0>=0&&G.y1<=piso()&&P.x0>=-6&&M.y0>=-6&&M.y1<=innerHeight+6,desborda:document.documentElement.scrollWidth>innerWidth}}}
 }})()`;
