@@ -1,0 +1,92 @@
+/* panel-nuevo.css — el estilo nuevo en las piezas que tiene sólo el Panel. Va DESPUÉS de estilo.css (estándar), que trae la letra, los colores,
+   los botones, las cajas y los avisos de los dos sitios: acá se pintan con esas mismas variables. No hay colores escritos a mano salvo el ámbar
+   de la barra de abajo, que es oscura en los dos temas. No mueve nada de lugar.
+   Orden: 1 nombres y olas · 2 cielo · 3 barra · 4 números · 5 botones y campos · 6 calculadora · 7 curva · 8 red · 9 dragón. */
+@media screen {
+/* 1 · Nombres que usa el Panel para los mismos colores, y las olas de cada tema (_estandar/…/dibujo/) */
+:root, :root[data-theme] { --b-ambar:var(--ambar); --b-gris:var(--sub); --rayos:repeating-conic-gradient(from 5.6deg at 50% 50%, var(--rayo) 0 11.25deg, var(--cielo) 0 22.5deg); }
+:root, :root[data-theme] { --ola:url(dibujo/ola-clara.svg); --ola-noche:url(dibujo/ola-noche-clara.svg); }
+:root[data-theme="dark"] { --ola:url(dibujo/ola-oscura.svg); --ola-noche:url(dibujo/ola-noche-oscura.svg); }
+@media (prefers-color-scheme:dark) { :root:not([data-theme]) { --ola:url(dibujo/ola-oscura.svg); --ola-noche:url(dibujo/ola-noche-oscura.svg); } }
+
+/* 2 · Cielo: rayos y borde de olas, sin sol ni nube. Termina donde empieza lo que se lee */
+body.con-barra::before { content:""; position:absolute; z-index:-1; left:0; right:0; top:0; height:calc(59px + env(safe-area-inset-top)); pointer-events:none; background:var(--ola) 50% 100% / 20px 12px repeat-x, var(--rayos); }
+.cab .ico, .cab .logo { color:var(--tinta); }
+.cab .ico { font-weight:700; }
+.cab .ico svg { stroke-width:2.3; }
+
+/* 3 · Barra de abajo: la ola va adentro del alto de siempre, así no tapa más que antes */
+@media (max-width:999.98px) {
+  .abajo { border-top-color:transparent; background:var(--ola-noche) 50% 0 / 20px 10px repeat-x, linear-gradient(var(--noche),var(--noche)) 0 9px / 100% 100% no-repeat; }
+  .abajo a, .cuelga b { color:var(--sobrenoche); }
+  .abajo a { font-weight:600; }
+  .abajo a[aria-current], .cuelga a[aria-current] b { color:#FFB83D; font-weight:700; }
+  .abajo a:focus-visible { outline-color:#FFB83D; outline-offset:-3px; }
+  .abajo .hueso { background:#574A70; }
+}
+@media (min-width:1000px) {
+  body.con-barra::before { content:none; }
+  .cab { border-bottom-color:transparent; background:var(--ola) 50% 100% / 20px 12px repeat-x, linear-gradient(90deg, transparent calc(50% - 330px), var(--cielo) calc(50% - 230px) calc(50% + 230px), transparent calc(50% + 330px)), repeating-conic-gradient(from 5.6deg at 25% 50%, var(--rayo) 0 11.25deg, var(--cielo) 0 22.5deg) 0 0 / 50% 100% no-repeat, repeating-conic-gradient(from 5.6deg at 75% 50%, var(--rayo) 0 11.25deg, var(--cielo) 0 22.5deg) 100% 0 / 50% 100% no-repeat; } /* los rayos se apagan detrás de los números */
+  .abajo a, .cuelga b, .cuelga a[aria-current] b { color:var(--tinta); }
+  .abajo a { font-weight:600; }
+  .abajo a[aria-current] { font-weight:700; }
+}
+
+/* 4 · Números y títulos. Los del precio, grandes y solos: nada detrás */
+.num { font-family:var(--titulo); font-weight:700; letter-spacing:-.035em; font-stretch:100%; }
+.num small { font-weight:600; }
+.num i { font-family:"Instrument Sans",system-ui,sans-serif; font-weight:600; }
+.ante h2 { font-family:inherit; font-weight:500; }
+.apagado .hoy { background:var(--capa); color:var(--sub); }
+.banda { border-color:var(--trazo); box-shadow:inset 0 0 0 1px var(--trazo); background:var(--capa); }
+
+/* 5 · Botones y campos propios */
+/* piezas.css pinta el elegido en oscuro con un selector más fuerte que el de estilo.css: acá se iguala */
+:root:not([data-theme]) .seg > button[aria-pressed=true], :root[data-theme] .seg > button[aria-pressed=true] { background:var(--boton); color:var(--botontxt); box-shadow:0 0 0 .5px var(--boton), 0 0 0 3px var(--trazo); }
+.habla .mas { font-weight:700; text-decoration-color:var(--raya); text-decoration-thickness:3px; }
+.campo input, .fmin input { border-color:var(--trazo); box-shadow:inset 0 0 0 1px var(--trazo); background:var(--campo); }
+.campo input::placeholder, .fmin input::placeholder { color:var(--sub); opacity:1; }
+.hoja .idi button { border-color:var(--trazo); }
+.hoja .idi button[aria-pressed=true] { border-color:var(--canto); background:var(--boton); color:var(--botontxt); font-weight:700; box-shadow:inset 0 0 0 1px var(--canto); }
+
+/* 6 · Calculadora */
+.sale .g { font-family:var(--titulo); font-weight:700; letter-spacing:-.025em; }
+.sale .g small { font-weight:600; }
+@media (max-width:429.98px) { .sale .g.larga > span { font-size:24px; } }
+@media (max-width:389.98px) { .sale .g.larga > span { font-size:23px; } }
+@media (max-width:350px) { .sale .g.larga > span { font-size:20px; } }
+.sale .g b { font-family:"Instrument Sans",system-ui,sans-serif; }
+/* se toca en los 44 px de siempre; el dibujo mide 35 para no pisar «Qi» */
+.dar { border-color:transparent; border-radius:50%; background:none; color:var(--botontxt); }
+.dar::before { content:""; position:absolute; z-index:-1; inset:3px; border:2.5px solid var(--canto); border-radius:50%; background:var(--boton); }
+.dar svg { stroke-width:2.6; }
+.cols i { background:color-mix(in srgb, var(--sub) 22%, var(--linea)); }
+.cols [aria-pressed=true] i { background:var(--elegido); }
+.cols [aria-pressed=true] :is(em, b) { font-weight:700; }
+@media (hover:hover) { .cols [aria-pressed=true]:hover i { background:var(--elegido); } }
+
+/* 7 · Curva: más gruesa; el último punto, ámbar con aro */
+.graf .l { stroke-width:3.5; }
+.graf .pt { fill:var(--ambar); stroke:var(--trazo); stroke-width:2.5; }
+.graf .pt.hueco { fill:var(--fondo); stroke:var(--sub); }
+
+/* Al tocar: la pastilla sigue redonda y el resaltado de «Recibís» no llega a su rótulo */
+.hoy.hoy[data-x].en.en { border-radius:99px; }
+.sale.sale [data-x].en.en:not(.fila *) { box-shadow:0 4px 0 6px var(--toque,var(--capa)); }
+
+/* 8 · Red: el ámbar sobre papel lleva contorno para que se vea */
+.barras i { box-sizing:border-box; }
+.barras .red i { box-shadow:inset 0 0 0 1.5px var(--trazo); }
+.apagado .barras .red i { box-shadow:none; }
+
+/* 9 · Dragón: sólo en listas vacías, errores y sin conexión. Quieto viene dibujado; lo mueve dragon.js */
+.logo .km-logo-svg { overflow:visible; }
+.con-dragon { display:flex; gap:12px; align-items:center; justify-content:space-between; }
+.con-dragon[hidden] { display:none; }
+.dragon { position:relative; flex:none; display:block; width:56px; height:56px; pointer-events:none; }
+.dragon[hidden] { display:none; }
+.dragon > * { display:block; width:100%; height:100%; overflow:visible; }
+#sinmercado .dragon { width:96px; height:96px; }
+.banda .dragon { margin:-4px 0; }
+}
+@media print { .dragon { display:none; } }

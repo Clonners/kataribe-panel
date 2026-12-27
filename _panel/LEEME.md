@@ -3,7 +3,7 @@
 `index.html` sale de esta carpeta y de `_estandar/`. No se edita a mano.
 
 ```
-node _panel/armar.mjs                arma los siete archivos: la página, las cuatro letras y dos licencias
+node _panel/armar.mjs                arma los nueve archivos: la página, las cinco letras y tres licencias
 node _panel/armar.mjs --comprobar    no escribe: falla si lo publicado no es lo que sale de acá (lo corre la prueba del repo)
 node _panel/grabar-muestra.mjs       vuelve a grabar los datos de la página sin programa; después, armar
 ```
@@ -16,23 +16,25 @@ No hace falta instalar nada ni tener internet para armar. Con las mismas fuentes
 | `pagina/panel.html`, `pagina/panel.css` | el armado, y lo que el estándar no trae: cómo se acomoda esta página |
 | `pagina/textos.{js,json}` | todo lo que dice, en seis idiomas |
 | `pagina/panel.js` | escribe los datos en la página |
-| `pagina/{bichito,borde,lugar,pista}.js` | el bichito: cómo es, dónde está, qué explica |
-| `pagina/dibujo.js` | prende el dibujo del bichito encima de sus letras; si falla, quedan las letras |
-| `pagina/voz.js` | qué voz habla y qué no se dice nunca (direcciones, correos, números tapados). El parlante se ve sólo en los idiomas de `CON_VOZ` (`pagina/memoria.js`), hoy `es`. `VOZ`, al lado, elige `grabada` o `aparato`; con `aparato` el banco no se pide nunca |
-| `pagina/{memoria,ayudas,app,arranque}.js` | lo que recuerda el aparato, las ayudas, la app instalada y el arranque |
+| `pagina/tocar-panel.js`, `pagina/tocar-panel.css` | la máscara que explica lo que tocaste: qué frase dice, dónde y cuándo se cierra. La máscara y su globo son del estándar |
+| `pagina/cuadro.js` | el cuadro que abre «¿Qué más?»: el resto de la explicación y de dónde sale el dato |
+| `pagina/dragon.js` | el dragón, sólo donde falta algo: sin conexión, una lectura que no se pudo hacer o nadie minando. Quieto si el aparato pide menos movimiento, si la pieza falla o mientras la máscara habla |
+| `pagina/panel-nuevo.css`, `pagina/panel-puntos.css` | la cara nueva (olas, tarjetas, gráficos, dragón) y la marca de «estás acá» con el signo de aviso. Después de `estilo.css`: `panel-nuevo.css`, `tocar.css`, `tocar-panel.css`, `panel-puntos.css` |
+| `pagina/{memoria,ayudas,arranque}.js` | lo que recuerda el aparato, las ayudas y el arranque |
 | `estatica.mjs`, `muestra.json` | la página sin programa |
-| `pruebas/cambio-y-filas.mjs` | la línea de cambio bajo el precio, las filas que se tocan enteras, los tres botones de arriba (idioma, luz y voz), que el bichito calle si nadie le habló y que la página dé una sola respuesta sin lectura; se corre igual |
-| `pruebas/curva.mjs` | que la curva sea la pieza del estándar sin copiarla, con su verde y su rojo en «Un día» y «7 días», que se toque y se arrastre, que «tocame» quede debajo del bichito sin pisarla y que un número marcado no cambie de signo; se corre igual |
+| `pruebas/cambio-y-filas.mjs` | la línea de cambio bajo el precio, las filas que se tocan enteras, los dos botones de arriba (idioma y luz), que ninguna explicación se abra sola ni la página hable y que la página dé una sola respuesta sin lectura; se corre igual |
+| `pruebas/curva.mjs` | que la curva sea la pieza del estándar sin copiarla, con su verde y su rojo en «Un día» y «7 días», que se toque y se arrastre y que un número marcado no cambie de signo; se corre igual |
 | `pruebas/curva-neutra.mjs` | que el tramo justo en el precio de salida vaya en tinta neutra, sin color encima, también en la punta; que lo que está apenas arriba o apenas abajo vaya entero de un solo color, el de su signo; cada número una sola vez; la pastilla con su signo y su color, o neutra sin cambio; que tejido, toque, arrastre y teclado sigan igual, y que nadie reciba la curva nueva con el estilo viejo; se corre igual |
-| `pruebas/arreglos.mjs` | defectos vistos en la página puesta, uno por caso: el salto con el saludo abierto, el monto vacío, los números de la curva, el nudo de la barra, la explicación del fondo, la sección que marca el menú, la lista de idiomas, «sin datos» a la vez y los dólares como en el Portal |
-| `pruebas/cajas-y-orden.mjs` | las dos cajas de «Cambiar» y las cinco columnas, el orden de las secciones con y sin nodo propio, el nudo de «estás acá» y que no tenga el color del punto de la red, los dólares y los renglones del recibo, y las barras de «Dos maneras»; se corre igual |
-| `pruebas/dibujo.mjs` | que la página traiga la pieza que dibuja al bichito y la prenda, y que si falta o falla queden las letras; se corre igual |
-| `pruebas/voz.mjs` | cuándo se pide el banco de la voz, qué voz habla, qué no se dice nunca y el parlante; se corre igual |
-| `pruebas/cobertura-voz.mjs` | qué frases en castellano salen enteras con la voz grabada y qué palabras faltan, y `SIN_GRABAR`, la lista de las que dice el aparato con su motivo (hoy vacía). `voz.mjs` lo usa: un texto sin tomas y fuera de la lista da rojo. `node _panel/pruebas/cobertura-voz.mjs . --frases` las lista |
+| `pruebas/arreglos.mjs` | defectos vistos en la página puesta, uno por caso: el monto vacío, los números de la curva, la marca de la barra, la explicación del fondo, la sección que marca el menú, la lista de idiomas, «sin datos» a la vez y los dólares como en el Portal |
+| `pruebas/cajas-y-orden.mjs` | las dos cajas de «Cambiar» y las cinco columnas, el orden de las secciones con y sin nodo propio, la marca de «estás acá» y que no se confunda con el aviso de la red, los dólares y los renglones del recibo, y las barras de «Dos maneras»; se corre igual |
+| `pruebas/dibujo.mjs` | que el dragón salga sólo donde falta algo y uno por motivo, que quede quieto con «reducir movimiento», y que si la pieza falta o falla quede el dibujo y la página siga; se corre igual |
+| `pruebas/frases.mjs` | lo que se dice con palabras, en los seis idiomas: qué límite pasó la calculadora, «dos semanas o más», «100 o más» bloques, la frase propia de cada número y que no falte ningún texto; se corre igual |
+| `pruebas/guardas.mjs` | los colores de ganar y perder con su valor, el foco al cerrar el cuadro, el nodo recordado, lo que manda un nodo ajeno, tocar la curva y que `armar.mjs` falle si falta una pieza enlazada; se corre igual |
+| `pruebas/mascara.mjs` | la máscara: sin dato no se toca, dato viejo dicho sin su número, nunca dos cosas abiertas, ninguna frase en dos lugares, la pista una sola vez y los seis idiomas; se corre igual |
 | `pruebas/estilo.mjs` | qué color y qué medida le tocan a cada cosa según las hojas de la página, a un ancho y de día o de noche; lo usan `cajas-y-orden.mjs` y `arreglos.mjs` |
 | `pruebas/mundo.mjs` | el documento mínimo y la red inventada que usan las pruebas |
 | `pruebas/red-y-mineria.mjs` | qué muestran «La red» y «Minería» con datos, sin datos, con la red frenada y sin mineros; se corre con `node`, sin instalar nada |
-| `pruebas/titulos.mjs` | la noticia que abre cada bloque: que diga lo mismo que las filas y que el bichito, y que no afirme nada sin lectura |
+| `pruebas/titulos.mjs` | la noticia que abre cada bloque: que diga lo mismo que las filas y que el cuadro, y que no afirme nada sin lectura |
 
 ## Lo que viene del estándar de la marca: no se cambia acá
 
@@ -40,12 +42,12 @@ No hace falta instalar nada ni tener internet para armar. Con las mismas fuentes
 
 | Dónde | Qué |
 |---|---|
-| `_estandar/estandar/piezas/{marca,piezas,bichito}.css` | colores, letras, medidas y el aspecto de cada pieza |
+| `_estandar/estandar/piezas/{marca,piezas,estilo}.css` | colores, letras, medidas y el aspecto de cada pieza |
 | `_estandar/estandar/piezas/letra/` | las letras; `armar.mjs` las copia a `letra/` y a `fonts/` |
+| `_estandar/estandar/piezas/tocar.js`, `tocar.css`, `careta.svg` | la máscara que explica y su globo |
 | `_estandar/estandar/piezas/logo.svg` | el logo |
-| `_estandar/ser/ser.js` | las letras y la voz del bichito |
-| `_estandar/ser/{hilo,pixel,habla,voz-grabada}.js`, `voz/es.bin` | la voz grabada: cómo se arma cada frase, y el banco propio del Panel, sólo con las tomas de sus frases (el del Portal es otro) |
-| `_estandar/marca/bichito.js` | el dibujo del bichito, encima de las letras |
+| `_estandar/estandar/piezas/dragon-quieto.svg`, `dragon-vivo.js` | el dragón: el dibujo que viene en la página y la pieza que lo mueve |
+| `_estandar/estandar/piezas/dibujo/` | las olas y el signo de aviso; `armar.mjs` los mete adentro de las hojas |
 
 Todo eso está en `_estandar/huellas.sha256`. Si algo tiene que cambiar, cambia en el estándar y vuelve con su lista nueva;
 después se corre `armar.mjs`. Son dos controles y van juntos: `estandar-igual` mira que `_estandar/` sea el del estándar, y
@@ -53,8 +55,8 @@ después se corre `armar.mjs`. Son dos controles y van juntos: `estandar-igual` 
 
 `panel.css` va después de las hojas del estándar. Ahí va sólo lo propio de esta página; un color o una pieza nueva, no.
 
-El estándar trae también el programa de sus piezas (`textos.js`, `ayudas.js`, `curva.js`, `bichito.js`, `voz-local.js`). De
-ésos esta página usa `curva.js` (la misma curva del Portal, con el puente `pagina/marca.js`) y `voz-local.js`; para el resto tiene el suyo en `pagina/`, que hace más cosas (el camino del bichito).
+El estándar trae también el programa de sus piezas. De
+ése esta página usa `curva.js` (la misma curva del Portal, con el puente `pagina/marca.js`), `dragon-vivo.js` y `tocar.js`; lo demás es suyo y está en `pagina/`.
 
 # Los datos, separados del dibujo
 
@@ -90,7 +92,7 @@ Nunca NaN, undefined ni un cero inventado. El dibujo tiene que mirar null antes 
 - Los pedidos al RPC se cortan a los 10 s; antes no tenían límite y uno colgado deja el dato viejo como si fuera de ahora.
 - Si el RPC contesta un error en vez del número de bloque, cuenta como falla; antes pasaba por lectura buena.
 - Si el nodo no manda los conectados, va null; antes se mostraba 0.
-- Con la pestaña escondida la red no se consulta nunca; antes sí, mientras sonaba la voz.
+- Con la pestaña escondida la red no se consulta nunca.
 
 ## Lo normal (`NORMAL`)
 
@@ -106,4 +108,4 @@ Son los números con que la página dice «anda lenta», «está frenada», «qu
 | `movido` | más cambios en 24 horas que en tres de cada cuatro días de los últimos 60 | 204 | 63 |
 
 El paso viene cambiando: el 23/12 el promedio de 48 días era 5,53 s, el de una semana 6,93 s y el de las últimas 12 horas 7,40 s.
-Conviene volver a medir cada tanto.
+Conviene volver a medir cada tanto. `bloques` y `medido` van en la explicación de «Lo normal es cada»: se cambian junto con `paso`.

@@ -20,10 +20,10 @@ for(const pantalla of[390,1280])caso(`«Un día» a ${pantalla}: ningún número
  assert.deepEqual(await curva(pantalla,[[60,66.001],[18,71],[12,65.999],[6,68]]),['71,00','66,00'],'se leen igual aunque no lo sean');
  assert.deepEqual(await curva(pantalla,[[60,68.5],[18,71],[12,66],[6,69]]),['71,00','66,00','68,50'],'si es otro, va')});
 
-caso('el nudo de «estás acá» entra entero en la barra de abajo y no llega al dato',()=>{for(const ancho of[320,390,999])for(const tema of['claro','oscuro']){const nav={de:'nav',id:'temas',clases:['abajo','cuelga'],padre:{de:'body',clases:['con-barra']}},a={de:'a',attrs:{'aria-current':'true'},padre:nav},b=estilo(nav,{ancho,tema}),e=estilo(a,{ancho,tema}),k=estilo(a,{ancho,tema,antes:true}),px=parseFloat;
- const aire=px(b['padding-top']??b.padding),borde=+/0 0 0 ([\d.]+)px/.exec(k['box-shadow'])[1],arriba=aire+px(k.top),abajo=arriba+px(k.height);assert.equal(k.content,'""');assert.ok(px(k.height)>=8,'casi no se ve');
- assert.ok(arriba-borde>=0,`${ancho}: asoma ${borde-arriba}px por encima de la barra`);assert.ok(abajo+borde<=aire+px(e.padding),`${ancho}: pisa el dato`)}
- const a={de:'a',attrs:{'aria-current':'true'},padre:{de:'nav',id:'temas',clases:['abajo','cuelga']}};assert.equal(estilo(a,{ancho:1280,antes:true}).bottom,'-6px','en computadora sigue colgando del menú')});
+caso('la marca de «estás acá» entra entera en su lugar y no pisa el dato: en teléfono es la letra dorada y gruesa; en computadora, una pastilla centrada',()=>{for(const tema of['claro','oscuro']){const de=ancho=>{const nav={de:'nav',id:'temas',clases:['abajo','cuelga'],padre:{de:'body',clases:['con-barra']}},a={de:'a',attrs:{'aria-current':'true'},padre:nav},b=padre=>estilo({de:'b',padre},{ancho,tema});return[b(a),estilo(a,{ancho,tema,antes:true}),b({de:'a',padre:nav})]};
+ for(const ancho of[320,390,999]){const[e,k,otra]=de(ancho);assert.equal(k.content,'none');assert.ok(e.color!==otra.color&&e['font-weight']==='700',ancho+': no se distingue la elegida')}
+ const[,k]=de(1280);assert.equal(k.content,'""');assert.equal(k.inset,'50% 0 auto');assert.equal(parseFloat(k['margin-top'])*-2,parseFloat(k.height),'no está centrada');assert.equal(k.width,'auto','la pastilla no abarca la palabra: le queda el ancho del punto viejo');
+  const enlace=estilo({de:'a',attrs:{'aria-current':'true'},padre:{de:'nav',id:'temas',clases:['abajo','cuelga'],padre:{de:'body',clases:['con-barra']}}},{ancho:1280,tema});assert.equal(k['z-index'],'-1','la pastilla tapa la palabra');assert.equal(enlace.isolation,'isolate','la pastilla se va detrás de la barra')}});
 
 caso('«Fondo en WQI» tiene su explicación, distinta de la del mercado, en los seis idiomas',async()=>{const vistas=new Set;for(const idioma of IDIOMAS){const q=await con({idioma}),t=q.p.explica('fondo').t;assert.ok(!/^[a-z.]+$/.test(t),t);assert.notEqual(t,q.p.T('q.mercado'));assert.match(t,/WQI/);assert.match(t,/Quai/);vistas.add(t);assert.match(q.html('#mhoyc'),/data-x="fondo"/)}assert.equal(vistas.size,6)});
 
@@ -41,11 +41,11 @@ caso('los dólares van como en el Portal, «US$ 0,966», en los seis idiomas y s
 
 // Tropiezos sueltos de la red: `que` dice cuáles pedidos se cortan y `cuantos`, cuántas veces seguidas
 const tropieza=async(que,cuantos,desde=6e3)=>{const v={n:0,de:0,q:null,visto:[]};v.q=await con({falla:(t,ms)=>{const si=t>=desde&&v.n<cuantos&&(que==='dex'?ms.includes('quai_call'):!ms.includes('quai_call'));if(si)v.n++;return si}});
- for(let s=6;s<100;s+=.5){await v.q.hasta(INICIO+s*1e3);v.visto.push([v.n,v.q.p.D.dex.est,v.q.p.D.red.est,v.q.html('#v-mercado'),v.q.html('#v-red')])}return v};
+ for(let s=6;s<100;s+=.5){await v.q.hasta(INICIO+s*1e3);v.visto.push([v.n,v.q.p.D.dex.est,v.q.p.D.red.est,v.q.html('#v-mercado'),v.q.html('#v-red'),v.q.html('#precio')])}return v};
 caso('con datos y 1 o 2 fallas seguidas, el mercado dice «dato viejo» y no «sin datos»; cuando vuelve, se pone al día',async()=>{for(const k of[1,2]){const v=await tropieza('dex',k);assert.equal(v.n,k);const no=v.q.p.T('c.no');for(const[n,d,,m]of v.visto){assert.notEqual(d,'no');assert.ok(!m.includes(no),m)}
-  assert.ok(v.visto.some(x=>x[1]==='viejo'&&x[0]===k&&/hueco/.test(x[3])&&/68/.test(x[3])),'el número sigue, con el nudo hueco');assert.equal(v.visto.at(-1)[1],'ok')}});
+  assert.ok(v.visto.some(x=>x[1]==='viejo'&&x[0]===k&&/class="alerta"/.test(x[3])&&x[3].includes(v.q.p.T('c.viejo'))&&/68/.test(x[5])),'el precio sigue en su lugar y la barra dice que es viejo');assert.equal(v.visto.at(-1)[1],'ok')}});
 caso('con datos, la Red nunca dice «sin datos» por fallas seguidas: con 1 o 2 sigue, y a la tercera es «dato viejo»',async()=>{for(const k of[1,2,3]){const v=await tropieza('red',k);assert.equal(v.n,k);for(const x of v.visto){assert.notEqual(x[2],'no');assert.ok(!x[4].includes(v.q.p.T('c.no')),x[4])}
-  assert.equal(v.visto.some(x=>x[2]==='viejo'&&/viejo hueco/.test(x[4])),k===3,`${k} fallas`);assert.equal(v.visto.at(-1)[2],'ok')}});
+  assert.equal(v.visto.some(x=>x[2]==='viejo'&&/class="alerta"/.test(x[4])&&x[4].includes(v.q.p.T('c.viejo'))),k===3,`${k} fallas`);assert.equal(v.visto.at(-1)[2],'ok')}});
 caso('al abrir, un tropiezo del mercado con la red contestando no dice «no puedo leer» para desdecirse enseguida',async()=>{let n=0;const q=await con({seg:0,falla:(t,ms)=>ms.includes('quai_call')&&!n++}),v=[];for(let s=.5;s<12;s+=.5){await q.hasta(INICIO+s*1e3);v.push(q.p.D.dex.est)}assert.ok(n>1);assert.ok(!v.includes('no'),v.join());assert.equal(v[0],'lee');assert.equal(v.at(-1),'ok');
  let m=0;const r=await con({seg:0,falla:(t,ms)=>ms.includes('quai_call')&&!!++m});await r.hasta(INICIO+3e4);assert.ok(m>=3);assert.equal(r.p.D.dex.est,'no','si no vuelve, lo dice')});
 

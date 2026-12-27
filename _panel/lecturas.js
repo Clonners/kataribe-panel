@@ -6,7 +6,7 @@ const Lecturas=(()=>{
 const PROXY='https://proxy.kataribe.org/api/proxy',RPC='https://rpc.quai.network/cyprus1',PAR='0x00602F12EA0491F02865aa6C418815319e2A645B';
 const SYNC='0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1',SWAP='0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822';
 // Lo normal, medido contra la red el 23/12/2026 con el mismo método que el 15/11 (LEEME.md, «Lo normal»). Los tres del medio son veces el paso.
-const NORMAL={paso:7.40,lenta:9.37,frenada:15.27,lento30:1.84,quieto:8,movido:63,medido:'2026-12-23'};
+const NORMAL={paso:7.40,lenta:9.37,frenada:15.27,lento30:1.84,quieto:8,movido:63,medido:'2026-12-23',bloques:6000};
 // Cómo está el mercado según cuántos cambios hubo en un día; la página sin programa usa la misma cuenta
 const pulso=n=>n==null?null:n>NORMAL.movido?'movido':n<NORMAL.quieto?'quieto':'tranquilo';
 const QIS=[1,10,100,1e3,1e4],VENT=1e4,DIA=86400,USD_VIEJO=900,LIMITE_RPC=10e3,ALGOS=[['sha256','SHA-256'],['scrypt','Scrypt'],['kawpow','KawPoW']];
@@ -148,7 +148,7 @@ function crear(op={}){
   const cambio=(que,nuevo)=>{if(!anda)return;alDia();if(avisar)try{avisar(que,!!nuevo,D)}catch(e){if(typeof console!=='undefined')console.error(e)}};
 
   // Los números de la página publicada, con los mismos nombres; null si hoy no se puede saber. Los cambios van en %
-  const cambiar=(dir,x)=>{if(!(typeof x==='number'&&isFinite(x)&&x>0))return{est:'mal'};if(x<.001||x>1e9)return{est:'tope'};if(!(M.r0>0))return{est:'red'};const p=M.r1/M.r0,qi=dir!=='quai',con=qi?sale(x,M.r0,M.r1):sale(x,M.r1,M.r0),base=qi?x*p:x/p,us=usdVale();return con<1e-4?{est:'tope'}:{est:'ok',dir:qi?'qi':'quai',de:x,con,base,costo:acota((base-con)/base*100),usd:us?(qi?con:con*p)*us:null}};
+  const cambiar=(dir,x)=>{if(!(typeof x==='number'&&isFinite(x)&&x>0))return{est:'mal'};if(x<.001)return{est:'chico'};if(x>1e9)return{est:'grande'};if(!(M.r0>0))return{est:'red'};const p=M.r1/M.r0,qi=dir!=='quai',con=qi?sale(x,M.r0,M.r1):sale(x,M.r1,M.r0),base=qi?x*p:x/p,us=usdVale();return con<1e-4?{est:'chico'}:{est:'ok',dir:qi?'qi':'quai',de:x,con,base,costo:acota((base-con)/base*100),usd:us?(qi?con:con*p)*us:null}};
   const cuentas=(dias=7)=>{const ya=ahora(),hay=M.r0>0,p=hay?M.r1/M.r0:null,r=resumen(dias),us=usdVale(),u=R.bl.at(-1),q=N.q,pc=(a,b)=>a!=null&&b>0?(a/b-1)*100:null,s=q.ok!=null&&q.stale!=null&&q.inv!=null?q.ok+q.stale+q.inv:0,parte=x=>s>0?x/s*100:null,o={};
     Object.assign(o,{'dex.precio':p,'dex.usd':hay&&us?p*us:null,'dex.fondo.qi':M.r0,'dex.fondo.quai':M.r1,'v.hondo':hay?M.r0*.007092:null,'dex.d24':pc(p,r.dia),'dex.d7':pc(p,r.ini),'dex.ini':r.ini,'dex.min':r.ini==null?null:r.min,'dex.max':r.ini==null?null:r.max,'dex.horas':r.ini==null?null:r.span,'dex.n24':r.n24,'dex.vol24':r.vol,'dex.pulso':pulso(r.n24),'dex.edad':hay&&M.ts?Math.max(0,ya/1e3-M.ts):null});
     for(const x of QIS){const con=hay?sale(x,M.r0,M.r1):null;o['v'+x+'.con']=con;o['v'+x+'.costo']=hay?acota((x*p-con)/(x*p)*100):null}

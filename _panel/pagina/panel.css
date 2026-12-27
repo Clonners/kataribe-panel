@@ -1,27 +1,27 @@
-/* panel.css — sólo lo propio del Panel. Los colores, las letras, los botones, los renglones, la hoja y el aspecto del bichito vienen del
-   estándar (_estandar/estandar/piezas/: marca.css, piezas.css y bichito.css) y armar.mjs los pone antes que esto: no se repiten acá. */
+/* panel.css — sólo lo propio del Panel. Los colores, las letras, los botones, los renglones, la hoja vienen del
+   estándar (_estandar/estandar/piezas/: marca.css y piezas.css) y armar.mjs los pone antes que esto: no se repiten acá.
+   Después van estilo.css (el estilo nuevo de los dos sitios), panel-nuevo.css y panel-puntos.css. */
 /* Los nombres que piden las piezas de la app instalada (app/app.css): los mismos colores con su nombre */
 :root{--papel:var(--fondo);--gris:var(--sub);--esquina:14px;--fila:1.5rem;--ancho:560px}
 /* El nudo de «estás acá» va entero dentro de la barra: si asoma, tapa lo que pasa por debajo */
 @media (max-width:999px){.abajo{padding-top:11px}.abajo a[aria-current]::before{top:-8px}}
 /* La barra de abajo cuenta algo: el dato arriba y el nombre del tema abajo */
 #temas a{gap:0}#temas span{max-width:100%;overflow-wrap:anywhere}
-.lat.late{animation:late .7s ease-out}@keyframes late{30%{transform:scale(1.55)}}
 /* Los tres temas, uno debajo del otro. Con un nodo propio guardado, Minería va primero */
 main{display:flex;flex-direction:column}
 section{position:relative}.tema{margin-top:38px;scroll-margin-top:14px}#mercado{margin-top:10px}.tema:focus{outline:none}
 .primero-nodo #mineria{margin-top:10px}.primero-nodo #mercado{margin-top:38px}
 .par{display:grid;grid-template-columns:minmax(0,1fr);margin-top:38px}.par>:first-child{margin-top:0}#nodoc>.sello,.cuantos{display:block;width:fit-content;margin-top:12px}
 /* El título en dos tonos: lo que se toca es un renglón de adentro, con el mismo peso */
-.dice b{display:block;width:fit-content;font-weight:inherit}.titulo .dice{flex:1 1 100%;margin-bottom:0}.titulo:has(.casa:not([hidden])) .dice{flex:1 1 0}
+.dice b{display:block;width:fit-content;font-weight:inherit}.titulo .dice{flex:1 1 100%;margin-bottom:0}.titulo:has(.dragon:not([hidden])) .dice{flex:1 1 0}
 .ante{gap:4px 14px}.ante .sello{color:var(--sub)}@media (max-width:374px){.ante{gap:2px 6px}.ante h2{font-size:14px}.ante .edad{font-size:13px;word-spacing:0}}@media (max-width:340px){.ante{flex-direction:column}}
-.usd{position:relative}.usd::after{content:"";position:absolute;inset:-5px 0}
+.usd{position:relative}.usd::after{content:"";position:absolute;inset:auto 0 -12px;height:44px}/* 44 px para el dedo: hasta donde empieza la pastilla, sin pisarla */.hoy[data-x]::after{inset:0 0 -7px}
 .hueso{width:calc(var(--n)*.5em);max-width:100%}.hueso::before{content:'0'}
 .dice .hueso{display:block}.dice .hueso+.sr+.hueso{margin-top:.2em}/* cargando, cada tono en su renglón: juntas se salían de la columna */
 /* La curva: el precio salta sólo cuando alguien cambia; por eso va en escalones, no en una línea suave. El dibujo es la pieza del estándar */
 /* cuánto cambió ya lo dice la pastilla de arriba: el renglón del dibujo aparece sólo al recorrerlo, con el precio y el día */
 #graf .f,#graf .f2{display:none}#graf .mira~.f,#graf .mira~.f2{display:inline}
-#sinmercado{display:flex;gap:14px;align-items:center;min-height:150px;font-size:20px;font-weight:600;line-height:1.3}
+#sinmercado{min-height:150px;font-size:20px;font-weight:600;line-height:1.3}
 /* Calculadora: el recibo guarda su lugar, para que la tabla no salte al escribir */
 /* Dos cajas: arriba se escribe (la caja del estándar), abajo se lee lo que se recibe. El botón de dar vuelta va a caballo de las dos */
 .conv{margin-top:12px}.conv .caja{margin-top:0}.conv .err{margin:7px 0 0;padding-right:76px}
@@ -44,13 +44,24 @@ section{position:relative}.tema{margin-top:38px;scroll-margin-top:14px}#mercado{
 /* Dos maneras: dos barras desde cero */
 .barras{margin-top:16px;display:grid;gap:14px}.barras .r1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.barras .r1 b{font-weight:600;white-space:nowrap}.barras i{display:block;height:10px;margin-top:7px;border-radius:0 4px 4px 0;background:var(--tinta)}.barras .red i{background:var(--b-ambar)}.barras .sin i{background:var(--linea)}
 .lee{margin-top:15px}.apagado .barras i{background:var(--b-gris)}.apagado .barras b{color:var(--sub)}
+/* Los números que se tocan y la explicación que se abre abajo de su renglón (cuadro.js) */
+.habla{overflow:hidden;position:relative;text-align:left}.habla .in{padding:10px 0 4px}
+.habla .tx{margin:0;text-wrap:pretty;font-size:16px;line-height:1.4;font-weight:500;color:var(--tinta);letter-spacing:0}
+.habla .mas{display:block;border:0;background:none;color:var(--tinta);padding:0;min-width:44px;min-height:44px;font-weight:600;font-size:15px;text-align:left;text-decoration:underline;text-underline-offset:4px}.habla .mas[hidden]{display:none}
+.habla .det{margin:0;font-size:14px;line-height:1.4;color:var(--sub);padding-top:4px}
+[data-x]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* se toca la fila entera: responde toda ella, aunque data-x esté sólo en el número (así va cuando la fila tiene además un botón) */
+.fila:has([data-x]){cursor:pointer}.recibo{--toque:var(--fondo)}
+[data-x].en:not(.fila *),.fila:has([data-x].en){background:var(--toque,var(--capa));box-shadow:0 0 0 8px var(--toque,var(--capa));border-radius:4px}
+/* al apretarla también: además así el teléfono sabe que se toca toda y no le pasa a la de al lado un toque cerca del borde */
+.fila:has([data-x]):not(:has(a:active,button:active)):active{background:var(--toque,var(--capa));box-shadow:0 0 0 8px var(--toque,var(--capa));border-radius:4px}
+@media (hover:hover){[data-x]:not(.graf,.hoy,.fila *,:has(a:hover,button:hover)):hover,.fila:has([data-x]):not(:has(a:hover,button:hover)):hover{background:var(--toque,var(--capa));box-shadow:0 0 0 8px var(--toque,var(--capa));border-radius:4px}.hoy[data-x]:hover{box-shadow:0 0 0 2px currentColor}}
+.hoy[data-x]{border-radius:99px}.hoy[data-x].en{background:var(--masfondo);box-shadow:0 0 0 2px var(--mas)}.hoy.baja[data-x].en{background:var(--menosfondo);box-shadow:0 0 0 2px var(--menos)}.hoy.quieta[data-x].en,.apagado .hoy[data-x].en{background:var(--capa);box-shadow:0 0 0 2px var(--sub)}
+.graf .l.fina{stroke-width:1}.graf .pt.hueco{fill:var(--fondo);stroke:var(--b-gris)}
 /* La tira de bloques */
 .tira{margin:14px 0 0;position:relative}.tira svg{display:block;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 2px,#000 24px);mask-image:linear-gradient(90deg,transparent 2px,#000 24px)}.tira .h{stroke:var(--tinta);stroke-width:1.4}.tira .h.e{stroke-dasharray:1.5 5;stroke-linecap:round;stroke-width:2}.tira rect{fill:var(--fondo);stroke:var(--b-gris);stroke-width:1.6}
-/* Un color por estado de la red, el mismo en el punto de la barra y en los bloques de la tira; dato viejo o sin dato, hueco */
-.lat.bien{background:var(--mas)}.lat.lenta{background:var(--b-ambar)}.lat.frenada{background:var(--menos)}.lat.hueco{background:none;box-shadow:inset 0 0 0 1.8px var(--b-gris)}
-.tira.bien rect,.tira.lenta rect,.tira.frenada rect{stroke:var(--fondo);stroke-width:2}.tira.bien rect{fill:var(--mas)}.tira.lenta rect{fill:var(--b-ambar)}.tira.frenada rect{fill:var(--menos)}
 #red #redf{margin-top:14px}.tira .pt{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin-top:2px}.tira text{fill:var(--sub);font-size:13px;text-anchor:middle}.tira.vacia .h{stroke:var(--b-gris);opacity:.45}
-/* Mineros: un nudo por minero */
+/* Mineros: un dibujo por minero (el dibujo, en panel-puntos.css) */
 .mins{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 8px}.mins i{width:14px;height:14px;border-radius:50%;background:var(--b-ambar)}.apagado .mins i{background:var(--b-gris)}.mins i.no,.apagado .mins i.no{background:none;border:1.8px solid var(--b-gris)}.mins.barra{display:block;height:10px;border-radius:5px;background:var(--linea)}.mins.barra i{display:block;width:auto;height:100%;border-radius:5px}
 #nodoc>.fl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.fnodo{margin-top:4px}.fnodo .fl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.fnodo .nota,.fmin .nota{margin-top:9px}.ahora{margin-top:10px;font-weight:500}
 .campo{display:block;margin-top:14px}.campo span{display:block;font-size:14px;font-weight:600;color:var(--sub);margin-bottom:6px}.campo input{width:100%;border:1.5px solid var(--linea);background:var(--fondo);border-radius:13px;padding:12px 14px;font-size:17px;min-height:52px}
@@ -60,12 +71,7 @@ section{position:relative}.tema{margin-top:38px;scroll-margin-top:14px}#mercado{
 
 /* El aviso de instalar lo pone app/app.js; acá sólo se le da el aire y la letra de la página */
 aside.ka-aviso{margin:14px auto 22px!important;width:calc(100% - 48px);padding:12px 16px!important;background:var(--capa)!important;box-shadow:none!important;font-size:15px}
-/* La entrada de la app instalada dibuja al ser con estas tintas */
-.k-pj{position:absolute;visibility:hidden;pointer-events:none;white-space:pre}.k-arte{font-family:"Kataribe Mono",ui-monospace,monospace}
-/* El bichito se apaga mientras pasa por encima de algo que se lee */
-.capa-b>*{transition:opacity .12s}.capa-b.cruza>*{opacity:0}
 /* Los botones de arriba y la hoja de idiomas */
-#bvoz[aria-pressed=true] .no,#bvoz[aria-pressed=false] .si{display:none}
 .hoja .arr .ico{color:inherit}.hoja .idi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hoja .idi button{border:1.5px solid var(--linea);background:none;border-radius:12px;min-height:48px;font-weight:600;padding:4px}.hoja .idi button[aria-pressed=true]{border-color:var(--tinta);background:var(--capa)}
 
 /* Sin programa: se ve la copia grabada; con programa, la página. Nunca las dos */
@@ -89,7 +95,7 @@ html.js #sin,html:not(.js) #lienzo{display:none}
  #directo{display:grid;grid-template-columns:5fr 7fr;column-gap:64px;align-items:center}#directo>.habla{grid-column:1/-1}#directoc>.barras{margin-top:0}
  #nodo{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:center}#nodo>*{grid-column:1/-1}#nodo>.titulo{grid-column:1}#nodo>.seg{grid-column:2;margin:0}
  /* con el precio marcado, su fondo sale 8 px: no llega a la pastilla del cambio */
- #precio{margin-bottom:22px}#usd{display:inline-block;margin-right:18px}#mercado #dia{vertical-align:middle;margin-top:0}
+ #precio{margin-bottom:22px}#usd{display:inline-block;margin-right:18px}#usd::after{bottom:0}/* acá debajo está la curva: la zona crece hacia arriba */#mercado #dia{vertical-align:middle;margin-top:0}
  .habla .tx{text-wrap:balance}.mins i{width:18px;height:18px}.mins{gap:10px 11px}
  .sinp{max-width:1120px;padding:30px 48px 60px}.sinp .dos{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 64px}
 }

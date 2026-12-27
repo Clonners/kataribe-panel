@@ -2,8 +2,7 @@
 
 The public dashboard of the Quai Network market and of the Kataribe node: **[panel.kataribe.org](https://panel.kataribe.org)**.
 
-Every number is explained in plain words: tap it and a small being made of text comes over and says what it means, where it
-comes from and how old it is.
+Every number is explained in plain words: tap it and it tells you what it means, where it comes from and how old it is.
 
 ## Today
 
@@ -18,7 +17,7 @@ sentences are built in your browser from the data.
 
 ## What comes next
 
-- Changes to the drawing and the voice come from one shared Kataribe standard, so every Kataribe page looks and speaks alike.
+- Changes to the drawing come from one shared Kataribe standard, so every Kataribe page looks alike.
 
 ## Files
 
@@ -27,7 +26,6 @@ sentences are built in your browser from the data.
 | `_panel/` | the sources of the page, and the script that puts them together |
 | `index.html` | the page |
 | `letra/`, `fonts/` | the letters and their licenses |
-| `voz/` | the recorded voice, one file, Spanish only; nothing is downloaded until the visitor turns the voice on |
 | `app/`, `sw.js`, `site.webmanifest`, `brand/` | the installable app and the brand |
 | `_estandar/` | what comes from the shared standard (colors, letters, pieces), its fingerprints, and the check that compares them |
 

@@ -1,0 +1,41 @@
+/* panel-puntos.css — un significado por dibujo. Va ÚLTIMA: estilo.css (estándar) → panel-nuevo.css → ésta. Sin colores nuevos.
+   El signo de aviso y la clase .alerta son los de estilo.css (6): acá sólo se suman los lugares que tiene el Panel.
+   1 sección elegida · 2 aviso · 3 bloques · 4 mineros · 5 aire arriba */
+@media screen {
+:root { --equipo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2.5 1h13A1.5 1.5 0 0 1 17 2.500v8a1.500 1.500 0 0 1-1.500 1.500H11v2.500h2.500V17h-9v-2.500H7V12H2.500A1.500 1.500 0 0 1 1 10.500v-8A1.500 1.500 0 0 1 2.500 1Z'/%3E%3C/svg%3E");
+  --equipo-no:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill-rule='evenodd' d='M2.5 1h13A1.5 1.5 0 0 1 17 2.500v8a1.500 1.500 0 0 1-1.500 1.500H11v2.500h2.500V17h-9v-2.500H7V12H2.500A1.500 1.500 0 0 1 1 10.500v-8A1.500 1.500 0 0 1 2.500 1ZM2.800 2.800v7.400h12.400V2.800Z'/%3E%3C/svg%3E"); }
+
+/* 1 · Sección donde estás: la pieza del Portal (estilo.css, «.barra-secciones a[aria-current]»). Sin punto */
+@media (max-width:999.98px) { .cuelga a[aria-current]::before { content:none; } }
+@media (min-width:1000px) {
+  .cuelga a[aria-current], .cuelga a[aria-current] b { color:var(--botontxt); font-weight:700; }
+  .cuelga a[aria-current] { isolation:isolate; }
+  .cuelga a[aria-current]::before { z-index:-1; inset:50% 0 auto; width:auto; height:40px; margin-top:-20px; border-radius:99px; background:var(--boton); box-shadow:inset 0 0 0 2.5px var(--canto); }
+}
+
+/* 2 · Aviso: el mismo signo en la barra, en «leído hace…», en el título de Red y en los errores. Toma el color de su palabra */
+.sello::before, .habla .det .k.hueco, .titulo:has(+ .tira:is(.lenta, .frenada)) h2 b::before {
+  content:""; display:inline-block; flex:none; box-sizing:border-box; width:1em; height:1em; margin:0 .3em 0 0; border-radius:0; vertical-align:-.12em;
+  background:currentColor; box-shadow:none; -webkit-mask:var(--alerta) 50% 50% / contain no-repeat; mask:var(--alerta) 50% 50% / contain no-repeat; forced-color-adjust:none; }
+.sello { gap:0; }
+.habla .det .k:not(.hueco) { display:none; }
+.campo input[aria-invalid=true], .caja:has([aria-invalid=true]) { border-color:var(--trazo); }
+
+/* celular angosto: «dado antigo» y «нет данных» también entran, con su aire */
+@media (max-width:399.98px) { .cuelga b:has(.alerta) { font-size:15.5px; line-height:21.25px; } .cuelga .alerta { margin-right:.22em; } }
+
+/* 3 · Un bloque: cuadradito del color de la letra, ande como ande la red. Hueco: dato viejo */
+.tira rect { rx:2px; }
+.tira:is(.bien, .lenta, .frenada) rect { fill:var(--tinta); stroke:var(--fondo); stroke-width:2; }
+
+/* 4 · Un minero: un equipo. Lleno, conectado; vacío, desconectado. El círculo ámbar queda sólo para el último precio de la curva */
+.mins:not(.barra) i { position:relative; border:0; border-radius:0; box-shadow:none; background:var(--sub); -webkit-mask:var(--equipo-no) 50% 50% / contain no-repeat; mask:var(--equipo-no) 50% 50% / contain no-repeat; }
+.mins:not(.barra) i:not(.no) { background:var(--tinta); -webkit-mask-image:var(--equipo); mask-image:var(--equipo); }
+.apagado .mins:not(.barra) i:not(.no) { background:var(--sub); }
+.mins:not(.barra) i.no, .apagado .mins:not(.barra) i.no { border:0; background:var(--sub); }
+/* mientras lee no hay mineros que contar: gris liso, como los otros huecos */
+.mins:not(.barra):has(+ .tres .hueso) i.no { background:var(--linea); -webkit-mask:none; mask:none; border-radius:4px; }
+
+/* 5 · Aire entre la ola y el primer renglón */
+@media (max-width:999.98px) { #m { padding-top:12px; } }
+}
