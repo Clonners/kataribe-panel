@@ -20,7 +20,6 @@ jobs:
       - run: node _panel/pruebas/cajas-y-orden.mjs
       - run: node _panel/pruebas/dibujo.mjs
       - run: node _panel/pruebas/arreglos.mjs
-      - run: node _panel/pruebas/voz.mjs
       - run: node _panel/pruebas/curva.mjs
       - run: node _panel/pruebas/curva-neutra.mjs
       - run: node _panel/pruebas/frases.mjs

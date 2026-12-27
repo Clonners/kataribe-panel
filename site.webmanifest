@@ -3,18 +3,20 @@
   "short_name": "Kataribe",
   "icons": [
     {
-      "src": "brand/icon-192.png",
+      "src": "brand/dragon1-app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "brand/icon-512.png",
+      "src": "brand/dragon1-app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ],
-  "theme_color": "#0e0f12",
-  "background_color": "#0e0f12",
+  "theme_color": "#1B1429",
+  "background_color": "#1B1429",
   "display": "standalone",
   "start_url": "/",
   "scope": "/"

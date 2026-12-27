@@ -22,8 +22,8 @@ const _propio=e=>e.classList&&e.classList.contains('habla');
 function sinc(v,nu){const a=[...v.childNodes].filter(e=>!_propio(e)),b=[...nu.childNodes];
  if(a.length!==b.length||a.some((e,i)=>e.nodeName!==b[i].nodeName||e.dataset&&e.dataset.x!==b[i].dataset.x)){const h=B.hueco();if(h&&v.contains(h.e))B.tira();v.replaceChildren(...b);return}
  a.forEach((e,i)=>{const q=b[i];if(e.nodeType===3){if(e.data!==q.data)e.data=q.data;return}if(e.nodeType!==1)return;
-  for(const t of[...q.attributes]){let w=t.value;if(t.name==='class')for(const c of['en','apunta'])if(e.classList.contains(c))w+=' '+c;if(e.getAttribute(t.name)!==w)e.setAttribute(t.name,w)}
-  for(const t of[...e.attributes])if(!q.hasAttribute(t.name)&&!/^(open|aria-expanded)$/.test(t.name)&&!(t.name==='class'&&/\ben\b|apunta/.test(t.value)))e.removeAttribute(t.name);
+  for(const t of[...q.attributes]){let w=t.value;if(t.name==='class')if(e.classList.contains('en'))w+=' en';if(e.getAttribute(t.name)!==w)e.setAttribute(t.name,w)}
+  for(const t of[...e.attributes])if(!q.hasAttribute(t.name)&&!/^(open|aria-expanded)$/.test(t.name)&&!(t.name==='class'&&/\ben\b/.test(t.value)))e.removeAttribute(t.name);
   sinc(e,q)})}
 const pon=(s,h)=>{const e=typeof s==='string'?$(s):s;if(e._h===h)return;e._h=h;const t=document.createElement('template');t.innerHTML=h;sinc(e,t.content)};
 const tocable=x=>x?` data-x="${x}" tabindex="0" role="button"`:'',fila=(l,v,x)=>`<div class="fila"${tocable(x)}><span>${l}</span><b>${v}</b></div>`,hueso=(n,c='')=>`<span class="hueso ${c}" style="--n:${n}" aria-hidden="true"></span>`;

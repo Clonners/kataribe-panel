@@ -1,0 +1,79 @@
+/* estilo.css — el estilo de la marca: letra, colores y piezas comunes del Portal y del Panel. Una sola hoja, sin copias.
+   Va DESPUÉS de las hojas de cada sitio y no mueve nada de lugar: los bordes gruesos son sombras hacia adentro, que no suman un píxel.
+   Lo propio de cada sitio va en su hoja, después de ésta (en el Portal, static/portal/afiche.css).
+   Orden: 1 letra · 2 colores · 3 títulos y números · 4 botones y campos · 5 tarjetas y avisos · 6 el signo de alerta.
+   Reglas: carmesí sólo en el dibujo de la marca · --mas es ganancia y --menos es pérdida, y nada más: un estado va en la palabra, y si
+   algo anda mal, con el signo de alerta · el ámbar claro nunca es texto sobre crema (para eso, --ambar2). */
+
+/* 1 · Letra. Jost: títulos y cifras grandes. Instrument Sans: todo lo demás, y las cantidades en columnas. */
+@font-face { font-family:Jost; src:url(letra/jost-latin-wght-normal.woff2) format("woff2"); font-weight:100 900; font-display:swap; }
+
+/* 2 · Colores. Tema: <html data-theme="light|dark"> manda; sin ese atributo, el del equipo. Los dos bloques oscuros son el mismo
+   (tests/security/test_marca_estilo.py). El papel impreso es blanco, con tinta oscura también con el tema oscuro elegido. */
+:root { --titulo:Jost,"Instrument Sans",system-ui,sans-serif; --alerta:url(dibujo/alerta.svg); }
+@media screen {
+:root, :root[data-theme] { color-scheme:light;
+  --fondo:#FFF9EC; --capa:#FFEBC2; --linea:#E3CFA6; --tinta:#231A35; --sub:#5A4B6B; --trazo:#231A35; --campo:#fff;
+  --mas:#0A6B51; --masfondo:#D9EEDD; --menos:#BC3309; --menosfondo:#FFEADD;
+  --ambar:#FFB83D; --ambar2:#A8650A; --raya:#E08A33; --boton:#FFB83D; --botontxt:#231A35; --canto:#231A35; --elegido:#231A35;
+  --cielo:#FFB83D; --rayo:#F4A92E; --noche:#231A35; --sobrenoche:#E9DCC9; }
+:root[data-theme="dark"] { color-scheme:dark;
+  --fondo:#1B1429; --capa:#2B2140; --linea:#4B3E64; --tinta:#FFF3DB; --sub:#CDC0D8; --trazo:#D9C9B6; --campo:#120C1D;
+  --mas:#5FD3A4; --masfondo:#17382F; --menos:#FF9D78; --menosfondo:#4A2519;
+  --ambar:#FFB83D; --ambar2:#FFB83D; --raya:#E08A33; --boton:#FFB83D; --botontxt:#231A35; --canto:#FFB83D; --elegido:#FFB83D;
+  --cielo:#3B2D5E; --rayo:#46376D; --noche:#0E0918; --sobrenoche:#D8CBDF; }
+}
+@media screen and (prefers-color-scheme:dark) { :root:not([data-theme]) { color-scheme:dark;
+  --fondo:#1B1429; --capa:#2B2140; --linea:#4B3E64; --tinta:#FFF3DB; --sub:#CDC0D8; --trazo:#D9C9B6; --campo:#120C1D;
+  --mas:#5FD3A4; --masfondo:#17382F; --menos:#FF9D78; --menosfondo:#4A2519;
+  --ambar:#FFB83D; --ambar2:#FFB83D; --raya:#E08A33; --boton:#FFB83D; --botontxt:#231A35; --canto:#FFB83D; --elegido:#FFB83D;
+  --cielo:#3B2D5E; --rayo:#46376D; --noche:#0E0918; --sobrenoche:#D8CBDF; } }
+@media print { :root, :root[data-theme], :root:not([data-theme]) { color-scheme:light;
+  --fondo:#fff; --capa:#F3F6F4; --linea:#DFE5E1; --tinta:#101614; --sub:#54605A; --trazo:#101614; --campo:#fff;
+  --mas:#0A6B51; --masfondo:#E3F1EB; --menos:#AE3F2B; --menosfondo:#FAECE8;
+  --ambar:#B9801C; --ambar2:#B9801C; --raya:#B9801C; --boton:#101614; --botontxt:#fff; --canto:#101614; --elegido:#101614; } }
+
+:focus-visible { outline-color:var(--tinta); }
+
+/* 3 · Títulos y números */
+h1, h2, h3, .que, .fue, .num2, .grande, .recibo .g, .caja input { font-family:var(--titulo); font-weight:700; }
+.dice span { color:var(--sub); font-weight:500; }
+.grande, .num2 { letter-spacing:-.035em; }
+.grande small { color:inherit; font-weight:600; letter-spacing:-.02em; }
+.grande .unit, .num2 .unit { font-family:"Instrument Sans",system-ui,sans-serif; font-weight:600; }
+.hoy { font-weight:700; color:var(--tinta); box-shadow:inset 0 0 0 2.5px currentColor; }
+.hoy.sube { color:var(--mas); }
+.hoy.baja { background:var(--menosfondo); color:var(--menos); }
+
+/* 4 · Botones, elecciones y campos */
+.boton { border-radius:99px; background:var(--boton); color:var(--botontxt); font-weight:700; box-shadow:inset 0 0 0 2.5px var(--canto); }
+.boton.claro, .pill { border-color:var(--trazo); border-radius:99px; background:var(--campo); color:var(--tinta); font-weight:700; box-shadow:inset 0 0 0 1px var(--trazo); }
+.pill.lleno, .pill[aria-current] { background:var(--boton); color:var(--botontxt); border-color:var(--canto); box-shadow:inset 0 0 0 1px var(--canto); }
+.boton:disabled, .pill:disabled { background:var(--capa); color:var(--sub); border-color:var(--linea); box-shadow:inset 0 0 0 1.5px var(--linea); font-weight:600; }
+.seg { border-radius:99px; background:var(--campo); box-shadow:inset 0 0 0 2.5px var(--trazo); }
+.seg > * { border-radius:99px; color:var(--tinta); font-weight:600; }
+.seg > .nota { border-radius:0; color:var(--sub); font-weight:500; }
+.seg > :is([aria-pressed=true],[aria-current]) { background:var(--boton); color:var(--botontxt); font-weight:700; box-shadow:0 0 0 .5px var(--boton), 0 0 0 3px var(--trazo); }
+.cam input, .cam select, select { border-color:var(--trazo); background:var(--campo); box-shadow:inset 0 0 0 1px var(--trazo); }
+.caja { border-color:var(--trazo); background:var(--campo); box-shadow:inset 0 0 0 1px var(--trazo); }
+.caja input { letter-spacing:-.025em; }
+.caja input::placeholder { font-weight:500; }
+.caja b { font-weight:600; }
+.caja:has(input:focus) { border-color:var(--trazo); outline:3px solid var(--boton); }
+
+/* 5 · Tarjetas y avisos */
+.aviso { background:var(--capa); box-shadow:inset 0 0 0 1.5px var(--linea); }
+.aviso.falta { border-color:var(--ambar2); box-shadow:inset 0 0 0 1px var(--ambar2); }
+.tarea { --c:var(--trazo); border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c); }
+.tarea.esp, .tarea.mal { --c:var(--ambar2); }
+.tarea.suave { --c:transparent; }
+.recibo { background:var(--capa); }
+.recibo .sello { color:var(--tinta); }
+.pn > li::before { border-width:2px; border-color:var(--trazo); font-family:var(--titulo); font-weight:700; }
+
+/* 6 · El signo de alerta: algo anda mal o el dato es viejo. Uno solo para todo, al lado de su palabra y de su mismo color.
+   Un estado que anda bien, o que sólo espera, es la palabra sola. */
+.alerta, .err:not(:empty)::before, .errorlist > li::before, .chap:is(.esp,.roja)::before, .reg.no small::before, .tarea.mal > .ti::before, .aviso.falta > b::before {
+  content:""; display:inline-block; flex:none; box-sizing:border-box; width:1em; height:1em; margin:0 .3em 0 0; border:0; border-radius:0; vertical-align:-.12em;
+  background:currentColor; box-shadow:none; -webkit-mask:var(--alerta) 50% 50% / contain no-repeat; mask:var(--alerta) 50% 50% / contain no-repeat; forced-color-adjust:none; }
+.err, .errorlist { color:var(--tinta); font-weight:600; }

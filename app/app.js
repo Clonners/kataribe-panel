@@ -4,9 +4,9 @@
      página no está abierta como app y el navegador ofrece instalarla (beforeinstallprompt; Chrome no lo manda si ya está
      instalada, y lo vuelve a mandar después de desinstalarla). «No, gracias» lo cierra hasta que el navegador la vuelva a ofrecer
      (el próximo beforeinstallprompt); no se guarda nada, así que desinstalar la app lo trae de vuelta.
-   - La entrada del ser (O36): sólo al abrir la app instalada, una vez por sesión. Una apertura: el ser al doble en el centro de la
-     pantalla hace su gesto y viaja a su lugar en el pie; dura (hilos + 3) compases de 1/3 s (§10.4). Se corta con cualquier
-     toque, tecla, rueda o desplazamiento; con «reducir movimiento» o sin programa no aparece. Por eso va en la cabeza sin «defer».
+   - La entrada (O36): sólo al abrir la app instalada, una vez por sesión. Una apertura: el logo, el dragón, grande en el centro de
+     la pantalla, da un saltito y viaja a su lugar en la página; dura cuatro compases de 1/3 s. Se corta con cualquier toque,
+     tecla, rueda o desplazamiento; con «reducir movimiento» o sin programa no aparece. Por eso va en la cabeza sin «defer».
    - Las barras del sistema (O37): <meta name="theme-color"> sigue al tema efectivo de la página. La cabeza de la marca trae dos
      con media prefers-color-scheme (los papeles de la marca, para antes de que haya programa); si el tema se elige a mano (el sol
      o la luna), el que manda es uno más, sin media, primero, con el papel que la página tiene pintado de verdad.
@@ -15,7 +15,7 @@
 (() => {
   'use strict';
   const S = document.currentScript, D = (S && S.dataset) || {}, SITIO = D.sitio || '', SW = D.sw || '';
-  const COMPAS = 1000 / 3;                                         // §10.4 «un solo compás»: el ser se mueve de a tercios de segundo
+  const COMPAS = 1000 / 3;                                         // la entrada va de a tercios de segundo
   const AVISO = 'kataribe-app-aviso', ENTRADA = 'kataribe-app-entrada';
   const mm = (q) => !!(window.matchMedia && matchMedia(q).matches);
   const leer = (st, k) => { try { return window[st].getItem(k); } catch (e) { return null; } };
@@ -85,30 +85,22 @@
   // cerrado, vuelve la próxima vez que se abra la página
   if (IOS && !('BeforeInstallPromptEvent' in window)) mostrar('ios');
 
-  // ---------------------------------------------------------------------------------------------- la entrada del ser
-  // Una apertura (O36): al abrir la app instalada, la pantalla es del ser hasta que llega a su lugar.
+  // ---------------------------------------------------------------------------------------------- la entrada
+  // Una apertura (O36): al abrir la app instalada, la pantalla es del dragón hasta que llega a su lugar.
   //   1. app.js va en la cabeza sin «defer»: corre antes de que la página tenga nada que pintar y marca <html data-ka-entrada>;
   //      app.css esconde entonces el cuerpo (visibility), así que el primer cuadro es el papel del sitio, sin la página a medio
   //      armar. La página carga detrás igual que siempre; nada espera a la entrada.
-  //   2. Cuando el ser está, una capa del tamaño de la pantalla lo dibuja con su cuerpo en el centro, al doble (T2; normal si al doble
-  //      no entra) y hace el gesto del sitio (repertorio §10.3): un compás para despertarse con los ojos cerrados, uno por hilo
-  //      de izquierda a derecha mirándolo, uno contento.
-  //   3. Un compás más, el viaje: el ser va a su lugar (el de .k-pj, en el pie) achicándose, el papel se aclara y la página se ve.
-  //   Dura hilos + 3 compases (§10.4); al terminar no queda nada. Se dibuja con el mismo dibujo del ser (Ser5.dibujar) y sus
-  //   nudos de verdad: no le pide gestos al motor ni anota ninguna causa.
+  //   2. Una capa del tamaño de la pantalla lleva una copia del logo que ya está en la página (.km-logo-svg), grande y en el
+  //      centro (el tamaño lo pone app.css): aparece (un compás) y da un saltito (dos).
+  //   3. Un compás más, el viaje: va al lugar del logo achicándose, el papel se aclara y la página se ve.
+  //   Al terminar no queda nada. No pide nada a la red: el dibujo es el de la página.
   //   Cualquier toque, tecla, rueda o desplazamiento, o dejar la pestaña, la corta en el acto. El toque que la corta no llega a lo
   //   que estaba debajo (no se tocó nada que no se veía): la capa lo recibe y se va cuando ese toque termina.
-  const HACE = {
-    panel: (h, i, k) => ({ largos: h.map((x, j) => (j === i ? x.largo - 1 : x.largo)) }),       // «llega un bloque»: la ola
-    portal: (h, i, k) => ({ largos: h.map((x, j) => (j === i ? x.largo + 1 : x.largo)), ojos: 'atentos' }), // «revisa cada cuenta»: el tirón
-  };
-  const cuadro = (Ser, f, base, k) => {
-    const n = f.hilos.length, cx = (f.w - 1) / 2, p = { marca: base.marca, nudos: base.nudos };
-    if (k === 0) return Object.assign(p, { ojos: 'cerrados' });
-    if (k > n) return Object.assign(p, { ojos: 'contentos', boca: '‿' });
-    const i = k - 1;
-    return Object.assign(p, { mira: Math.sign(f.cols[i] - cx) }, (HACE[SITIO] || HACE.panel)(f.hilos, i, k));
-  };
+  const PASOS = 4;
+  const APARECE = [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }];
+  // se agacha, sube, cae y se acomoda: apoyado en los pies (transform-origin de app.css)
+  const SALTO = [{ transform: 'none' }, { transform: 'scale(1.07, .91)', offset: .2 }, { transform: 'translateY(-16%) scale(.96, 1.05)', offset: .5 },
+    { transform: 'scale(1.06, .93)', offset: .78 }, { transform: 'none' }];
   // el papel de la página: el fondo del cuerpo y, si es transparente, el de <html> (lo pinta la hoja del sitio, no este programa)
   const opaco = (c) => !!c && !/^transparent$|rgba\(.*,\s*0\)$/.test(c);
   const fondo = () => {
@@ -144,12 +136,12 @@
     anotar('sessionStorage', ENTRADA, '1');
     const raiz = document.documentElement;
     raiz.setAttribute('data-ka-entrada', '');
-    let capa = null, viva = true, raf = 0, plazo = 0, ubicar = null;
+    let capa = null, viva = true, raf = 0;
     const EV = ['pointerdown', 'keydown', 'wheel', 'scroll'], TOQUE = ['click', 'auxclick', 'pointercancel', 'contextmenu', 'pointerdown'];
     const fin = () => {
       if (!viva) return; viva = false; cancelAnimationFrame(raf);
       EV.forEach((e) => removeEventListener(e, cortar, true)); document.removeEventListener('visibilitychange', fin);
-      document.removeEventListener('DOMContentLoaded', sinSer);
+      document.removeEventListener('DOMContentLoaded', listo);
       raiz.removeAttribute('data-ka-entrada');
       if (capa && capa.dataset.cortada === undefined) capa.remove();
     };
@@ -160,79 +152,47 @@
       if (e.type === 'pointerdown' && capa) { capa.dataset.cortada = ''; TOQUE.forEach((t) => addEventListener(t, soltar, { capture: true })); }
       fin();
     };
-    // un sitio sin ser (Ser5 llega con los programas de la página, también los «defer»): nada que esperar, la página se ve ya
-    const sinSer = () => { if (!window.Ser5) fin(); };
-    document.addEventListener('DOMContentLoaded', sinSer);
-    EV.forEach((e) => addEventListener(e, cortar, { capture: true, passive: true })); document.addEventListener('visibilitychange', fin);
-    // espera al ser: como mucho un compás después de que la página terminó de cargar; si no está, o está quieto, no hay entrada
-    const listo = () => {
-      if (!viva) return;
-      const Ser = window.Ser5, f = Ser && Ser.pj && Ser.pj.f, el = document.querySelector('.k-pj');
-      if (Ser && (Ser.QUIETO || (Ser.est && Ser.est.estatica))) return fin();
-      if (f && el && Ser.B && Ser.dibujar && document.body) return empezar(Ser, f, el);
-      if (document.readyState === 'complete') { if (!plazo) plazo = performance.now() + COMPAS; else if (performance.now() > plazo) return fin(); }
-      raf = requestAnimationFrame(() => { try { listo(); } catch (e) { fin(); } });
-    };
-    const empezar = (Ser, f, el) => {
-      const cs = getComputedStyle(el), base = (Ser.pj && Ser.pj.p) || {};
-      const pasos = f.hilos.length + 3;
+    // el logo que se ve en la página: el primero con caja (hay uno para el teléfono y otro para la computadora)
+    const elLogo = () => [...document.querySelectorAll('.km-logo-svg:not(.km-dragon)')].find((e) => e.getBoundingClientRect().width > 0);
+    const empezar = (el) => {
       capa = document.createElement('div'); capa.className = 'ka-entrada'; capa.setAttribute('aria-hidden', 'true');
-      capa.dataset.sitio = SITIO; capa.dataset.pasos = String(pasos); capa.dataset.compas = String(COMPAS);
-      const dib = document.createElement('div'); dib.className = 'ka-entrada-ser'; capa.append(dib);
+      capa.dataset.sitio = SITIO; capa.dataset.pasos = String(PASOS); capa.dataset.compas = String(COMPAS);
+      const dib = document.createElement('div'); dib.className = 'ka-entrada-logo'; dib.append(el.cloneNode(true)); capa.append(dib);
       const papel = fondo();
       if (papel) capa.style.backgroundColor = papel;
-      const st = dib.style;
-      st.fontFamily = cs.fontFamily; st.fontWeight = cs.fontWeight; st.color = cs.color;
-      ['--ambar', '--gris'].forEach((v) => { const x = cs.getPropertyValue(v); if (x) st.setProperty(v, x.trim()); });
-      // la caja del ser, como la mide el ser (cajaPj): a lo ancho su dibujo (el primer hijo de .k-pj: el bloque ocupa la línea
-      // entera mientras la hoja del ser no está), a lo alto .k-pj. El dibujo tiene más columnas que el cuerpo (las del cuerpo
-      // son las f.w primeras; después, el lugar de la marca): lo que va al centro de la capa es el cuerpo.
-      const caja = () => { const a = (el.firstElementChild || el).getBoundingClientRect(), b = el.getBoundingClientRect();
-        return { left: a.left, top: b.top, width: a.width, height: b.height }; };
-      const cols = Ser.B.arte(Ser.dibujar(f, cuadro(Ser, f, base, 0))).w;
-      // al doble (T2: .k-2x) si entra en la capa con el cuerpo en el centro; si no, a tamaño normal. Se mide en cada cuadro hasta
-      // el viaje (la hoja del ser, la letra o la ventana pueden llegar o cambiar después del primero) y se escribe sólo si cambió
-      let medida = '';
-      ubicar = () => {
-        const r = caja(), p = capa.getBoundingClientRect(), tam = parseFloat(cs.fontSize), fila = parseFloat(cs.lineHeight);
-        const c = r.width / cols, ala = Math.max(f.w / 2, cols - f.w / 2) * c;
-        const x = 2 * 2 * ala <= p.width && 2 * r.height <= p.height ? 2 : 1;
-        const m = [x, r.width, r.height, tam, fila].join(' ');
-        if (m === medida) return; medida = m;
-        capa.dataset.tam = x === 2 ? 'doble' : 'normal';
-        st.width = r.width * x + 'px'; st.height = r.height * x + 'px'; st.fontSize = tam * x + 'px'; st.lineHeight = Number.isFinite(fila) ? fila * x + 'px' : 'normal';
-        st.left = (cols - f.w) / 2 * c * x + 'px';
-      };
       document.body.append(capa);
-      ubicar();
+      const mueve = (e, cuadros, opciones) => { if (e.animate) e.animate(cuadros, { duration: COMPAS, easing: 'ease', ...opciones }); };
       const viaje = () => {
-        // un compás: del centro a su lugar en el pie, del tamaño de la apertura al suyo; el papel se aclara y la página aparece
-        ubicar = null; raiz.removeAttribute('data-ka-entrada');
-        const a = dib.getBoundingClientRect(), r = caja(), s = a.width ? r.width / a.width : 1;
+        // un compás: del centro a su lugar en la página, del tamaño de la apertura al suyo; el papel se aclara y la página aparece
+        raiz.removeAttribute('data-ka-entrada');
+        const a = dib.getBoundingClientRect(), r = el.getBoundingClientRect(), s = a.width ? r.width / a.width : 1;
         capa.dataset.viaje = [r.left, r.top, r.width, r.height].map(Math.round).join(' ');
-        if (dib.animate) {
-          dib.animate([{ transform: 'none' }, { transform: `translate(${r.left - a.left}px, ${r.top - a.top}px) scale(${s})` }], { duration: COMPAS, easing: 'ease', fill: 'forwards' });
-          capa.animate([{ backgroundColor: getComputedStyle(capa).backgroundColor }, { backgroundColor: 'transparent' }], { duration: COMPAS, easing: 'ease', fill: 'forwards' });
-        }
+        dib.style.transformOrigin = '0 0';
+        mueve(dib, [{ transform: 'none' }, { transform: `translate(${r.left - a.left}px, ${r.top - a.top}px) scale(${s})` }], { fill: 'forwards' });
+        mueve(capa, [{ backgroundColor: getComputedStyle(capa).backgroundColor }, { backgroundColor: 'transparent' }], { fill: 'forwards' });
       };
+      const HACE = [() => mueve(dib, APARECE), () => mueve(dib, SALTO, { duration: 2 * COMPAS }), () => {}, viaje];
       const t0 = performance.now();
       let ultimo = -1;
       const paso = () => {
         if (!viva) return;
         try {
-          if (ubicar) ubicar();
           const k = Math.floor((performance.now() - t0) / COMPAS);
-          if (k >= pasos) return fin();
-          if (k !== ultimo) {
-            ultimo = k; capa.dataset.paso = String(k);
-            if (k < pasos - 1) dib.innerHTML = Ser.B.arte(Ser.dibujar(f, cuadro(Ser, f, base, k))).h; else viaje();
-          }
+          if (k >= PASOS) return fin();
+          // si la página se trabó, los pasos que faltaron se hacen igual, en orden: el viaje siempre muestra la página
+          while (ultimo < k) { ultimo++; capa.dataset.paso = String(ultimo); HACE[ultimo](); }
         } catch (e) { return fin(); }
         raf = requestAnimationFrame(paso);
       };
       paso();
     };
-    try { listo(); } catch (e) { fin(); }
+    // la página ya está armada: con el logo a la vista empieza la entrada; sin logo no hay nada que esperar y la página se ve ya
+    const listo = () => {
+      if (!viva) return;
+      try { const el = elLogo(); if (el) empezar(el); else fin(); } catch (e) { fin(); }
+    };
+    EV.forEach((e) => addEventListener(e, cortar, { capture: true, passive: true })); document.addEventListener('visibilitychange', fin);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', listo); else listo();
   };
   try { entrar(); } catch (e) { document.documentElement.removeAttribute('data-ka-entrada'); }
 })();
