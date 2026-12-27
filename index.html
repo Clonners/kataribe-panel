@@ -1623,9 +1623,9 @@ const cerca=(x,y,r)=>({x0:x-r,x1:x+r,y0:y-r,y1:y+r}),punta=()=>{const q=($('.pt.
 const callaMascara=()=>window.CONTAME&&CONTAME.abierto&&CONTAME.cierra(),abreCuadro=o=>{callaMascara();return di(o)};
 let foto='',deQue=null;
 function explicaEl(el){const M=window.CONTAME,h=B.hueco();if(h){B.cierra();if(h.de===el)return}if(M&&M.de===el)return M.cierra();callaMascara();const k=el.dataset.x;if(!conDato(k))return;
- const num=numDe(el),p=reparte(el,num),o={k,tras:ancla(el),de:el},todo=()=>abreCuadro({...o,t:uneF([p.t,...(p.resto?[p.resto]:[])]),det:p.det&&conFuente(k,p.det)});if(!M)return todo();
+ const num=numDe(el),p=reparte(el,num),o={k,tras:ancla(el),de:el};if(!M)return abreCuadro({...o,t:uneF([p.t,...(p.resto?[p.resto]:[])]),det:p.det&&conFuente(k,p.det)});
  const abre=()=>{if(!el.isConnected)return;const d=el===G&&dedo&&performance.now()-dedo[2]<(h?350:150)?dedo:null;foto=huella(k);deQue=k;
-  M.abre(num,p.t,{boton:el,salta:el.matches('h2 *')?'h2 span':'',caja:el===G?d?cerca(d[0],d[1],7):punta():null,cajaYa:el===G?enCurva(d):null,siNo:todo,mas:p.resto?{t:T('b.mas'),hace:()=>abreCuadro({...o,t:p.resto,det:conFuente(k,p.det)})}:null})};
+  M.abre(num,p.t,{boton:el,salta:el.matches('h2 *')?'h2 span':'',caja:el===G?d?cerca(d[0],d[1],7):punta():null,cajaYa:el===G?enCurva(d):null,mas:p.resto?{t:T('b.mas'),hace:()=>abreCuadro({...o,t:p.resto,det:conFuente(k,p.det)})}:null})};
  h&&!QUIETO?setTimeout(abre,200)/* lo que tarda en cerrarse el cuadro: antes, el número todavía se corre */:abre()}
 G.addEventListener('pointerup',e=>{dedo=[e.clientX,e.clientY,performance.now()]},true);
 G.addEventListener('pointermove',e=>{if(Curva.en&&(e.pointerType!=='mouse'||e.buttons))callaMascara()});
@@ -1688,6 +1688,8 @@ if(E.mia)L.verNodo(E.mia);L.arranca();
              página no se tocan ni se escuchan. Si el número vive en un enlace (la fila de un día), el botón va al lado del enlace, no adentro.
            · una frase con un número que no esté escrito en la página no sale. Con montos ocultos dice «•••», y cada monto lleva data-m.
            · nada dentro de un diálogo (la confirmación de un retiro), un campo, un botón o un desplegable se puede tocar.
+           · el globo no tapa el número, un botón ni la navegación mientras haya un lugar así: prueba arriba, abajo y al costado, cada vez más ancho;
+             si hace falta corre la hoja, y después alarga la cola para pasar por al lado de los botones. Si no hay ninguno, abre igual donde menos botones tape: un toque nunca queda mudo.
    Avisa: el documento recibe «mascara» con detail true cuando el globo se abre y false cuando se cierra (el dragón se queda quieto).
    Enganches: si la página define window.CONTAME_SITIO antes de este archivo, manda en lo que nombre:
              datos · barra · techo · graficos · evita = además de los botones, esto tampoco se tapa · mio(ev) = ese toque lo atiende la página · vuelve(boton) = el mismo lugar, si la página lo dibujó de nuevo
@@ -1787,17 +1789,19 @@ if(E.mia)L.verNodo(E.mia);L.arranca();
   G.innerHTML = `<svg class="dib" aria-hidden="true"><path class="sombra"/><path class="papel"/></svg><p aria-hidden="true"></p><button type="button" class="mas" hidden></button>`;
   const DICE = document.createElement('p'); DICE.className = 'sr-only'; DICE.setAttribute('role', 'status'); document.body.append(G, DICE);
   const TX = $('p', G), MAS = $('.mas', G);
-  function escribe(t, corto) {
+  function escribe(t, corto, tope = 300) {
     G.classList.toggle('corto', !!corto); TX.textContent = ''; let i = 0;
     for (const p of t.split(PARTES)) { const m = PARTE.test(p), en1 = m ? [p] : p.split(/(\s+)/); for (const w of en1) { if (!w.trim()) { TX.append(w); continue; } const s = document.createElement('i'); s.style.setProperty('--i', i++); s.textContent = w; if (m) { const b = document.createElement('b'); b.dataset.m = ''; b.append(s); TX.append(b); } else TX.append(s); } }
     // el ancho justo: la frase repartida en renglones parejos
-    const tope = Math.min(300, R.clientWidth - 32); G.style.width = 'max-content'; G.style.maxWidth = tope + 'px'; G.style.left = G.style.top = '0px';
+    const ancho = Math.min(tope, R.clientWidth - 32);   // leído antes de tocar el estilo: con el ancho nuevo en el lugar viejo, el globo sobra por la derecha y el celular corre la hoja
+    G.style.width = 'max-content'; G.style.maxWidth = ancho + 'px'; G.style.left = G.style.top = '0px';
     const r = document.createRange(); r.selectNodeContents(TX); const x = [...r.getClientRects()], c = getComputedStyle(TX), w = Math.max(...x.map((q) => q.right)) - Math.min(...x.map((q) => q.left)); G.style.width = Math.ceil(w + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight)) + 1 + 'px';
     return { w: G.offsetWidth, h: G.offsetHeight };
   }
   /* contorno dibujado: lados apenas panzones y la cola sale del mismo trazo. (px,py) = punta, medida desde el globo */
+  const esquina = (h) => Math.min(26, h * .42), pie = (w, h, px) => Math.max(esquina(h) + 14, Math.min(w - esquina(h) - 14, px + (px > w / 2 ? -14 : 14)));   // pie = dónde nace la cola
   function contorno(w, h, px, py) {
-    const r = Math.min(26, h * .42), abajo = py > h, bx = Math.max(r + 14, Math.min(w - r - 14, px + (px > w / 2 ? -14 : 14))), m = 11, l = abajo ? py - h : py, lados = `Q${w + 1} 0 ${w} ${r}Q${w + 4} ${h * .55} ${w - 1} ${h - r}Q${w} ${h} ${w - r} ${h}`, cierre = `L${r} ${h}Q-1 ${h + 1} 0 ${h - r}Q-4 ${h * .45} 1 ${r}Q1 1 ${r} 1Z`;
+    const r = esquina(h), abajo = py > h, bx = pie(w, h, px), m = 11, l = abajo ? py - h : py, lados = `Q${w + 1} 0 ${w} ${r}Q${w + 4} ${h * .55} ${w - 1} ${h - r}Q${w} ${h} ${w - r} ${h}`, cierre = `L${r} ${h}Q-1 ${h + 1} 0 ${h - r}Q-4 ${h * .45} 1 ${r}Q1 1 ${r} 1Z`;
     if (abajo) return `M${r} 1Q${w * .45} -4 ${w - r - 3} 0${lados}Q${w - r - 6} ${h + 2} ${bx + m} ${h + 1.5}C${bx + m * .7} ${h + l * .45} ${px + 3} ${h + l * .7} ${px} ${py}C${px - 5} ${h + l * .72} ${bx - m * .9} ${h + l * .5} ${bx - m} ${h + 1.5}${cierre}`;
     return `M${r} 1Q${r + 4} -1 ${bx - m} -1.5C${bx - m * .7} ${l * .45} ${px - 3} ${l * .7} ${px} ${py}C${px + 5} ${l * .72} ${bx + m * .9} ${l * .5} ${bx + m} -1.5Q${w - r - 8} -2 ${w - r} 0${lados}Q${w * .55} ${h + 4} ${r + 4} ${h}${cierre}`;
   }
@@ -1805,13 +1809,18 @@ if(E.mia)L.verNodo(E.mia);L.arranca();
     const [ox, oy] = hoja(), px = l.px - l.x, py = l.py - l.y, d = contorno(med.w, med.h, px, py), s = $('.sombra', G); G.style.left = l.x - ox + 'px'; G.style.top = l.y - oy + 'px';
     $('.papel', G).setAttribute('d', d); s.setAttribute('d', d); s.setAttribute('transform', 'translate(4 5)'); G.style.setProperty('--ox', px + 'px'); G.style.setProperty('--oy', py + 'px');
   }
-  /* dónde entra el globo tapando lo menos posible: nunca el número, la máscara, un botón, un enlace de navegación ni la barra */
-  function lugar(med, masc, num) {
-    const caja = MAIN.getBoundingClientRect(), izq = Math.max(14, Math.min(caja.left + 6, masc.x0 - 20)), der = R.clientWidth - 18, arriba = techo(), piso = barraY() - 14, cx = (masc.x0 + masc.x1) / 2, medio = Math.min(R.clientWidth / 2, (caja.left + caja.right) / 2), tx = letras(MAIN), evita = [...rects(BOTON), ...$$('nav a').filter(visto).map((e) => C(e.getBoundingClientRect())), ...(SITIO.evita ? rects(SITIO.evita) : [])], campos = rects(CONTROL), extra = graficos(); let mejor = null;
-    for (const lado of [-1, 1]) for (let gap = 13; gap <= 85; gap += 4) for (let x = izq; x <= der - med.w; x += 8) {
-      const y = lado < 0 ? masc.y0 - gap - med.h : masc.y1 + gap, b = { x0: x, y0: y, x1: x + med.w, y1: y + med.h }; if (y < arriba || b.y1 > piso || cx < x + 6 || cx > b.x1 - 6) continue;
-      const cola = { x0: cx - 9, x1: cx + 9, y0: lado < 0 ? b.y1 : masc.y1, y1: lado < 0 ? masc.y0 : y }; if (cruza(b, num, 6) || cruza(cola, num, 1) || evita.some((q) => cruza(b, q, 7) || cruza(cola, q, 0))) continue;
-      const c = tx.reduce((s, q) => s + area(b, q) + 2 * area(cola, q), 0) / 40 + extra.reduce((s, q) => s + area(b, q), 0) / 60 + campos.reduce((s, q) => s + (cruza(b, q, 5) || cruza(cola, q, 0) ? 900 : 0), 0) + gap * 3 + Math.abs(x + med.w / 2 - medio) * .15; if (!mejor || c < mejor.c) mejor = { c, x, y, px: cx, py: lado < 0 ? masc.y0 - 3 : masc.y1 + 3 };
+  /* dónde entra el globo tapando lo menos posible: nunca el número, la máscara, un botón, un enlace de navegación ni la barra.
+     Con `cede`, para cuando no hay ningún lugar así, afloja de a una cosa: 1 = el largo de la cola, que pasa por al lado de los botones ·
+     2 = botones, los menos que se pueda · 3 = además las barras de arriba y de abajo · 4 = además el número, siempre adentro de la ventana. Tapa hasta que se cierra: un toque en el globo alcanza. */
+  function lugar(med, masc, num, cede = 0) {
+    const caja = MAIN.getBoundingClientRect(), der = R.clientWidth - 18, izq = Math.max(14, Math.min(caja.left + 6, masc.x0 - 20, der - med.w)), arriba = cede < 3 ? techo() : 8, piso = (cede < 3 ? barraY() : innerHeight) - 14, cx = (masc.x0 + masc.x1) / 2, medio = Math.min(R.clientWidth / 2, (caja.left + caja.right) / 2), tx = letras(MAIN), botones = [...rects(BOTON), ...$$('nav a').filter(visto).map((e) => C(e.getBoundingClientRect())), ...(SITIO.evita ? rects(SITIO.evita) : [])], evita = cede > 1 ? [] : botones, largo = cede === 1 ? innerHeight : 85, campos = rects(CONTROL), extra = graficos(); let mejor = null;
+    for (const lado of [-1, 1]) for (let gap = 13; gap <= largo; gap += 4) for (let x = izq; x <= der - med.w; x += 8) {
+      const y0 = lado < 0 ? masc.y0 - gap - med.h : masc.y1 + gap, y = cede < 4 ? y0 : Math.max(arriba, Math.min(piso - med.h, y0)), b = { x0: x, y0: y, x1: x + med.w, y1: y + med.h }; if (y < arriba || b.y1 > piso || cx < x + 6 || cx > b.x1 - 6) continue;
+      const cola = { x0: cx - 9, x1: cx + 9, y0: lado < 0 ? b.y1 : masc.y1, y1: lado < 0 ? masc.y0 : y }, bx = x + pie(med.w, med.h, cx - x);
+      // la cola se dibuja inclinada: por dónde pasa a la altura de q
+      const alPaso = (q) => { const k = Math.max(0, Math.min(1, (lado < 0 ? masc.y0 - q.y0 : q.y1 - masc.y1) / gap)), c = cx + (bx - cx) * k; return { ...cola, x0: Math.min(cx - 5, c - 11), x1: Math.max(cx + 5, c + 11) }; };
+      if ((cede < 4 && (cruza(b, num, 6) || cruza(cola, num, 1))) || evita.some((q) => cruza(b, q, 7) || cruza(alPaso(q), q, 0))) continue;
+      const c = tx.reduce((s, q) => s + area(b, q) + 2 * area(cola, q), 0) / 40 + extra.reduce((s, q) => s + area(b, q), 0) / 60 + campos.reduce((s, q) => s + (cruza(b, q, 5) || cruza(cola, q, 0) ? 900 : 0), 0) + (cede > 1 ? botones.reduce((s, q) => s + area(b, q) + area(cola, q), 0) + 9 * area(b, num) : 0) + gap * 3 + Math.abs(x + med.w / 2 - medio) * .15; if (!mejor || c < mejor.c) mejor = { c, x, y, px: cx, py: lado < 0 ? masc.y0 - 3 : masc.y1 + 3 };
     }
     return mejor;
   }
@@ -1831,11 +1840,16 @@ if(E.mia)L.verNodo(E.mia);L.arranca();
   // ---- contar y callar ----
   const vuelve = (b) => (b && !b.isConnected && SITIO.vuelve ? SITIO.vuelve(b) : b);
   const lectura = (t) => Math.max(1800, t.length * 62);
-  /* boton = el lugar tocado (null en la pista). Devuelve false si a esta altura de la hoja no entra. */
-  function cuenta(num, t, { boton = null, toque = null, corto = false, caja = null, mas = null, salta = '' } = {}) {
-    const N = caja || nombra(num), lados = alLado(N, toque); if (!lados.length) return false;
-    borraPincel(); en = null; G.hidden = false; G.classList.remove('yendo', 'entra'); MAS.hidden = !mas; MAS.textContent = mas ? mas.t : ''; MAS.onclick = mas ? () => { cierra(); mas.hace(); } : null; const med = escribe(t, corto); let p, l;
-    for (p of lados) if ((l = lugar(med, { x0: p.x + 2, y0: p.y + 3, x1: p.x + 46, y1: p.y + 40 }, N))) break;   // el mejor lado donde también entra el globo
+  /* boton = el lugar tocado (null en la pista). Devuelve false si a esta altura de la hoja no entra; con `sea` entra siempre: un toque no queda mudo. */
+  function cuenta(num, t, { boton = null, toque = null, corto = false, caja = null, mas = null, salta = '', sea = false } = {}) {
+    const N = caja || nombra(num), lados = alLado(N, toque);
+    if (!lados.length) { if (!sea) return false; lados.push({ x: Math.max(8, Math.min(R.clientWidth - 54, N.x1 - 48)), y: Math.max(8, Math.min(innerHeight - 52, N.y1 + 2)) }); }
+    borraPincel(); en = null; G.hidden = false; G.classList.remove('yendo', 'entra'); MAS.hidden = !mas; MAS.textContent = mas ? mas.t : ''; MAS.onclick = mas ? () => { cierra(); mas.hace(); } : null; let med, p, l; const formas = [];
+    const donde = (cede) => lugar(med, { x0: p.x + 2, y0: p.y + 3, x1: p.x + 46, y1: p.y + 40 }, N, cede);
+    // el mejor lado donde también entra el globo; si en ninguno, el globo más ancho, con un renglón menos cada vez
+    for (let tope = 300; !l && (tope === 300 || tope < R.clientWidth); tope += 40) { med = escribe(t, corto, tope); if (formas.length && med.h >= formas.at(-1).med.h) continue; formas.push({ tope, med }); for (p of lados) if ((l = donde(0))) break; }
+    // no hay lugar cerca: de todas las formas y todos los lados, con la cola más larga; y si tampoco, donde menos botones tape
+    for (let cede = 1; sea && !l && cede < 5; cede++) { let q; for (const f of formas) { med = f.med; for (p of lados) { const o = donde(cede); if (o && (!l || o.c < l.c)) { l = o; q = { p, f }; } } } if (l) { p = q.p; med = escribe(t, corto, q.f.tope); } }
     if (!l) { G.hidden = CAJA.hidden = true; return false; }
     const mio = ++turno, [ox, oy] = hoja(); clearTimeout(reloj);
     CAJA.hidden = false; CAJA.classList.remove('seva', 'llega'); CAJA.style.left = p.x - ox + 'px'; CAJA.style.top = p.y - oy + 'px'; mira(CARETA, 0, 0); ponGlobo(l, med);
@@ -1854,9 +1868,10 @@ if(E.mia)L.verNodo(E.mia);L.arranca();
   /* cuenta; si a esta altura no entra, la hoja se corre lo justo y cuenta */
   function abre(num, t, o = {}) {
     nota.pon(PISTA, 'si'); if (cuenta(num, t, o)) return;
-    const r = nombra(num); baja((r.y0 + r.y1) / 2 - innerHeight * .45, () => { const n = o.cajaYa ? o.cajaYa() : null; if (!cuenta(num, t, { ...o, toque: null, caja: n }) && o.siNo) o.siNo(); });
+    const r = nombra(num); baja((r.y0 + r.y1) / 2 - innerHeight * .45, () => { const n = o.cajaYa ? o.cajaYa() : null; if (!cuenta(num, t, { ...o, toque: null, caja: n, sea: !o.siNo }) && o.siNo) o.siNo(); });
   }
   function baja(dy, listo) {
+    dy = Math.max(-scrollY, Math.min(R.scrollHeight - innerHeight - scrollY, dy));   // hasta donde la hoja llega: si no se puede correr, no hace esperar
     if (Math.abs(dy) < 2) { listo(); return; } propio = true; const y0 = scrollY, t0 = performance.now(), T = quieto.matches ? 1 : 420;
     (function paso(a) { const k = Math.min(1, (a - t0) / T), e = 1 - (1 - k) ** 3; scrollTo({ top: y0 + dy * e, behavior: 'instant' }); if (k < 1) requestAnimationFrame(paso); else { requestAnimationFrame(() => { propio = false; }); listo(); } })(t0);
   }
@@ -1899,7 +1914,7 @@ if(E.mia)L.verNodo(E.mia);L.arranca();
     if (SITIO.mio && SITIO.mio(ev)) return; const b = ev.target.closest('button.cuenta'), l = b && lugares.find((k) => k.b === b), mismo = en && l && en.boton === b;
     cierra(); if (!l || mismo) return; const t = frase(l.q), num = (l.q.n && uno(l.q.n)) || l.e; if (!t) return; nota.pon(PISTA, 'si');
     const toque = l.q.dibujo && ev.detail ? [ev.clientX, ev.clientY] : null; if (cuenta(num, t, { boton: b, toque })) return;
-    const r = nombra(num); baja((r.y0 + r.y1) / 2 - innerHeight * .45, () => cuenta(num, t, { boton: b }));   // no entraba: la hoja se corre lo justo
+    const r = nombra(num); baja((r.y0 + r.y1) / 2 - innerHeight * .45, () => cuenta(num, t, { boton: b, sea: true }));   // no entraba: la hoja se corre lo justo, y ahí se cuenta sí o sí
   });
   document.addEventListener('keydown', (ev) => {
     if (!en) return; if (ev.key === 'Escape') { ev.preventDefault(); cierra(); return; }
