@@ -17,7 +17,7 @@ const B=(()=>{const ahora=()=>performance.now()/1e3,lim=(v,a,b)=>Math.max(a,Math
   const antes=mismo?e.offsetHeight:0,otra=vieja&&!mismo?vieja.e:null,v0=otra?otra.offsetHeight:0,arriba=!!otra&&otra.getBoundingClientRect().top<e.getBoundingClientRect().top;
   H={...o,e};if(o.de){o.de.classList.add('en');o.de.setAttribute('aria-expanded','true')}
   const b=$('.mas',e);b.textContent=T('b.mas');b.onclick=o.sigue||null;if(!o.sigue&&document.activeElement===b&&o.de)o.de.focus({preventScroll:true});b.hidden=!o.sigue;
-  $('.tx',e).textContent=vivo.textContent=o.t;const d0=$('.det',e);d0&&d0.remove();if(o.det)$('.tx',e).insertAdjacentHTML('afterend',o.det);
+  $('.tx',e).textContent=vivo.textContent=o.t;const d0=$('.det',e);d0&&d0.remove();if(o.det)$('.tx',e).insertAdjacentHTML('afterend','<p class="det">'+o.det+'</p>');
   const alto=e.firstChild.offsetHeight;let q=v0;
   anima(.2,k=>{const s=suave(k);e.style.height=antes+(alto-antes)*s+'px';if(otra){const h=v0*(1-s);otra.style.height=h+'px';if(arriba)scrollBy(0,h-q);/* lo que se cierra arriba no corre de lugar lo que se tocó */q=h}},()=>{otra&&otra.remove();e.style.height='';aVista(e)});
   return H}

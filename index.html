@@ -208,7 +208,7 @@ section{position:relative}.tema{margin-top:38px;scroll-margin-top:14px}#mercado{
 .habla{overflow:hidden;position:relative;text-align:left}.habla .in{padding:10px 0 4px}
 .habla .tx{margin:0;text-wrap:pretty;font-size:16px;line-height:1.4;font-weight:500;color:var(--tinta);letter-spacing:0}
 .habla .mas{display:block;border:0;background:none;color:var(--tinta);padding:0;min-width:44px;min-height:44px;font-weight:600;font-size:15px;text-align:left;text-decoration:underline;text-underline-offset:4px}.habla .mas[hidden]{display:none}
-.habla .det{font-size:14px;line-height:1.4;color:var(--sub);padding-top:4px}
+.habla .det{margin:0;font-size:14px;line-height:1.4;color:var(--sub);padding-top:4px}
 [data-x]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* se toca la fila entera: responde toda ella, aunque data-x esté sólo en el número (así va cuando la fila tiene además un botón) */
 .fila:has([data-x]){cursor:pointer}.recibo{--toque:var(--fondo)}
@@ -444,7 +444,8 @@ body.con-barra::before { content:""; position:absolute; z-index:-1; left:0; righ
 @media (max-width:999.98px) { .cuelga a[aria-current]::before { content:none; } }
 @media (min-width:1000px) {
   .cuelga a[aria-current], .cuelga a[aria-current] b { color:var(--botontxt); font-weight:700; }
-  .cuelga a[aria-current]::before { inset:50% 0 auto; height:40px; margin-top:-20px; border-radius:99px; background:var(--boton); box-shadow:inset 0 0 0 2.5px var(--canto); }
+  .cuelga a[aria-current] { isolation:isolate; }
+  .cuelga a[aria-current]::before { z-index:-1; inset:50% 0 auto; width:auto; height:40px; margin-top:-20px; border-radius:99px; background:var(--boton); box-shadow:inset 0 0 0 2.5px var(--canto); }
 }
 
 /* 2 · Aviso: el mismo signo en la barra, en «leído hace…», en el título de Red y en los errores. Toma el color de su palabra */
@@ -1303,7 +1304,7 @@ const B=(()=>{const ahora=()=>performance.now()/1e3,lim=(v,a,b)=>Math.max(a,Math
   const antes=mismo?e.offsetHeight:0,otra=vieja&&!mismo?vieja.e:null,v0=otra?otra.offsetHeight:0,arriba=!!otra&&otra.getBoundingClientRect().top<e.getBoundingClientRect().top;
   H={...o,e};if(o.de){o.de.classList.add('en');o.de.setAttribute('aria-expanded','true')}
   const b=$('.mas',e);b.textContent=T('b.mas');b.onclick=o.sigue||null;if(!o.sigue&&document.activeElement===b&&o.de)o.de.focus({preventScroll:true});b.hidden=!o.sigue;
-  $('.tx',e).textContent=vivo.textContent=o.t;const d0=$('.det',e);d0&&d0.remove();if(o.det)$('.tx',e).insertAdjacentHTML('afterend',o.det);
+  $('.tx',e).textContent=vivo.textContent=o.t;const d0=$('.det',e);d0&&d0.remove();if(o.det)$('.tx',e).insertAdjacentHTML('afterend','<p class="det">'+o.det+'</p>');
   const alto=e.firstChild.offsetHeight;let q=v0;
   anima(.2,k=>{const s=suave(k);e.style.height=antes+(alto-antes)*s+'px';if(otra){const h=v0*(1-s);otra.style.height=h+'px';if(arriba)scrollBy(0,h-q);/* lo que se cierra arriba no corre de lugar lo que se tocó */q=h}},()=>{otra&&otra.remove();e.style.height='';aVista(e)});
   return H}

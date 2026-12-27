@@ -48,7 +48,7 @@ section{position:relative}.tema{margin-top:38px;scroll-margin-top:14px}#mercado{
 .habla{overflow:hidden;position:relative;text-align:left}.habla .in{padding:10px 0 4px}
 .habla .tx{margin:0;text-wrap:pretty;font-size:16px;line-height:1.4;font-weight:500;color:var(--tinta);letter-spacing:0}
 .habla .mas{display:block;border:0;background:none;color:var(--tinta);padding:0;min-width:44px;min-height:44px;font-weight:600;font-size:15px;text-align:left;text-decoration:underline;text-underline-offset:4px}.habla .mas[hidden]{display:none}
-.habla .det{font-size:14px;line-height:1.4;color:var(--sub);padding-top:4px}
+.habla .det{margin:0;font-size:14px;line-height:1.4;color:var(--sub);padding-top:4px}
 [data-x]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* se toca la fila entera: responde toda ella, aunque data-x esté sólo en el número (así va cuando la fila tiene además un botón) */
 .fila:has([data-x]){cursor:pointer}.recibo{--toque:var(--fondo)}

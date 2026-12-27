@@ -39,6 +39,13 @@ caso('ninguna explicación se abre sola: ni al entrar, ni al volver, ni con un g
  const q=await abre({historia:h});q.p.pasa.precio(60,68);await q.hasta(q.ya+2e3);q.p.D.conex=false;q.p.pasa.llegoConexion();await q.hasta(q.ya+2e3);q.p.D.conex=true;q.p.pasa.llegoConexion();await q.hasta(q.ya+2e3);assert.deepEqual(q.dichos,[]);
  const fila=nodo('.fila');nodo('b',fila,{x:'red'});q.oye.click.forEach(f=>f({target:fila}));assert.equal(q.dichos.length,1,'tocada, sí se abre')});
 caso('la página no habla en voz alta: ni parlante, ni banco de voz, ni permiso de sonido',async()=>{const h=fs.readFileSync(path.join(RAIZ,'index.html'),'utf8');assert.ok(!/bvoz|speechSynthesis|SpeechSynthesis|AudioContext|new Audio|voz\/es\.bin|BichitoA/.test(h));assert.ok(!fs.existsSync(path.join(RAIZ,'voz')))});
+caso('la letra chica del cuadro va en su renglón y una sola vez: «¿Qué más?» cambia la que había, no la suma',async()=>{
+ const el=()=>({classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){},focus(){},contains:()=>false,getBoundingClientRect:()=>({top:0,bottom:0}),offsetHeight:0,style:{}});
+ const crea=()=>{const e=el(),tx=el(),mas=el();let det=[];e.firstChild=el();e.partes=()=>det;tx.insertAdjacentHTML=(d,h)=>{det.unshift({h,remove(){det=det.filter(x=>x!==this)}})};e.busca=s=>s==='.mas'?mas:s==='.tx'?tx:det.find(x=>/^<p class="det">/.test(x.h))||null;e.mas=mas;return e};
+ const doc={createElement:crea},$=(s,e)=>e?e.busca(s):null,tras={after(){}};
+ const B=new Function('document','LIENZO','$','T','QUIETO','RAIZ','ESC','innerHeight','addEventListener','scrollBy',fs.readFileSync(path.join(RAIZ,'_panel/pagina/cuadro.js'),'utf8')+';return B')(doc,{prepend(){}},$,k=>k,true,{hasAttribute:()=>false},()=>true,900,()=>{},()=>{});
+ B.dice({t:'uno',tras,det:'primera',sigue:()=>B.dice({t:'dos',tras,det:'segunda'})});const e=B.hueco().e;assert.deepEqual(e.partes().map(x=>x.h),['<p class="det">primera</p>']);
+ e.mas.onclick();assert.equal(B.hueco().e,e);assert.deepEqual(e.partes().map(x=>x.h),['<p class="det">segunda</p>'])});
 
 let mal=0;for(const[n,f]of casos)try{await f();console.log('bien  '+n)}catch(e){mal++;console.log('MAL   '+n+'\n      '+String(e.message).split('\n')[0].slice(0,300))}
 console.log(`${casos.length-mal} de ${casos.length} casos bien`);process.exitCode=mal?1:0;

@@ -22,7 +22,8 @@ for(const pantalla of[390,1280])caso(`«Un día» a ${pantalla}: ningún número
 
 caso('la marca de «estás acá» entra entera en su lugar y no pisa el dato: en teléfono es la letra dorada y gruesa; en computadora, una pastilla centrada',()=>{for(const tema of['claro','oscuro']){const de=ancho=>{const nav={de:'nav',id:'temas',clases:['abajo','cuelga'],padre:{de:'body',clases:['con-barra']}},a={de:'a',attrs:{'aria-current':'true'},padre:nav},b=padre=>estilo({de:'b',padre},{ancho,tema});return[b(a),estilo(a,{ancho,tema,antes:true}),b({de:'a',padre:nav})]};
  for(const ancho of[320,390,999]){const[e,k,otra]=de(ancho);assert.equal(k.content,'none');assert.ok(e.color!==otra.color&&e['font-weight']==='700',ancho+': no se distingue la elegida')}
- const[,k]=de(1280);assert.equal(k.content,'""');assert.equal(k.inset,'50% 0 auto');assert.equal(parseFloat(k['margin-top'])*-2,parseFloat(k.height),'no está centrada')}});
+ const[,k]=de(1280);assert.equal(k.content,'""');assert.equal(k.inset,'50% 0 auto');assert.equal(parseFloat(k['margin-top'])*-2,parseFloat(k.height),'no está centrada');assert.equal(k.width,'auto','la pastilla no abarca la palabra: le queda el ancho del punto viejo');
+  const enlace=estilo({de:'a',attrs:{'aria-current':'true'},padre:{de:'nav',id:'temas',clases:['abajo','cuelga'],padre:{de:'body',clases:['con-barra']}}},{ancho:1280,tema});assert.equal(k['z-index'],'-1','la pastilla tapa la palabra');assert.equal(enlace.isolation,'isolate','la pastilla se va detrás de la barra')}});
 
 caso('«Fondo en WQI» tiene su explicación, distinta de la del mercado, en los seis idiomas',async()=>{const vistas=new Set;for(const idioma of IDIOMAS){const q=await con({idioma}),t=q.p.explica('fondo').t;assert.ok(!/^[a-z.]+$/.test(t),t);assert.notEqual(t,q.p.T('q.mercado'));assert.match(t,/WQI/);assert.match(t,/Quai/);vistas.add(t);assert.match(q.html('#mhoyc'),/data-x="fondo"/)}assert.equal(vistas.size,6)});
 
