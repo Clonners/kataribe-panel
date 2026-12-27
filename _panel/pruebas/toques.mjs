@@ -2,16 +2,9 @@
 //   node toques.mjs [raíz] ['{"tamanos":[[390,664]],"idiomas":["es"],"temas":["claro"],"cpu":4,"hojas":1,"fotos":"carpeta","sale":"archivo.json"}']
 // El toque es del navegador (un dedo en el celular, el mouse en la computadora), con el movimiento de siempre, y el número arriba, al medio y al pie.
 // Cada toque termina por el estado: el globo o el cuadro abierto, o tocar.js sin nada pendiente (mudo). El Chrome: CHROME, o google-chrome.
-import fs from'node:fs';import os from'node:os';import path from'node:path';import{spawn}from'node:child_process';import{fileURLToPath,pathToFileURL}from'node:url';
+import fs from'node:fs';import path from'node:path';import{fileURLToPath,pathToFileURL}from'node:url';import{cerrado,manda,oyen,perfil}from'./chrome.mjs';
 const RAIZ=path.resolve(process.argv[2]||fileURLToPath(new URL('../../',import.meta.url))),P={tamanos:[[320,640],[390,664],[1280,800]],idiomas:['es'],temas:['claro'],alturas:['arriba','medio','pie'],cpu:1,hojas:2,...JSON.parse(process.argv[3]||'{}')};
 const lee=f=>fs.readFileSync(path.join(RAIZ,f),'utf8'),PAR=/PAR='([^']+)'/.exec(lee('_panel/lecturas.js'))[1],PIEZA=lee('_estandar/estandar/piezas/tocar.js');
-
-// ——— Chrome por su tubería: sin puerto y sin dependencias
-const perfil=fs.mkdtempSync(path.join(os.tmpdir(),'toques-')),chrome=spawn(process.env.CHROME||'google-chrome',['--headless','--remote-debugging-pipe','--no-first-run','--no-sandbox','--hide-scrollbars','--allow-file-access-from-files','--user-data-dir='+perfil,'about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe'],env:{...process.env,DBUS_SESSION_BUS_ADDRESS:'disabled:'}});
-const cerrado=new Promise(r=>chrome.once('close',r)),espera=new Map,oyen=new Set;let id=0,resto='';
-chrome.once('error',e=>{console.error('No se pudo abrir Chrome: '+e.message);process.exit(1)});cerrado.then(()=>{for(const q of espera.values())q.mal(Error('Chrome se cerró'))});
-chrome.stdio[4].setEncoding('utf8').on('data',d=>{const l=(resto+d).split('\0');resto=l.pop();for(const x of l){const m=JSON.parse(x),q=espera.get(m.id);if(q){espera.delete(m.id);m.error?q.mal(Error(m.error.message)):q.bien(m.result)}else for(const f of oyen)f(m)}});
-const manda=(method,params={},sessionId)=>new Promise((bien,mal)=>{espera.set(++id,{bien,mal});chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0')});
 
 // ——— Antes que la página: la red de mentira, los errores y qué cuadros tiene pedidos tocar.js
 const ANTES=`(${(PAR,PIEZA)=>{
