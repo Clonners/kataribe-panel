@@ -30,7 +30,7 @@ G.addEventListener('pointerup',e=>{dedo=[e.clientX,e.clientY,performance.now()]}
 G.addEventListener('pointermove',e=>{if(Curva.en&&(e.pointerType!=='mouse'||e.buttons))callaMascara()});
 G.addEventListener('keydown',e=>{if(/^(Arrow|Home$|End$)/.test(e.key))callaMascara()});
 // Si cambia lo que se está explicando (otro período, otro nodo, otro minero, otra cifra, se cortó la conexión), lo dicho ya no vale y se cierra. Que corra el reloj no lo cambia: esas cifras, por su nombre, están en DEL_RELOJ
-const huella=k=>{const c=cuentaDe(k,true);return[X.l,E.R,E.x,E.dir,E.ve,E.min?.q,FALTA[k]==='dex'&&hay('dex')?P():'',k==='costo'?mercado().hondo:'',conDato(k),c.est||c.t+(c.q||'')].join()};
+const huella=k=>{const c=cuentaDe(k,true);return[X.l,...(FALTA[k]==='dex'?[E.R,E.x,E.dir,hay('dex')?P():'',k==='costo'?mercado().hondo:'']:[E.ve,E.min?.q]),conDato(k),c.est||c.t+(c.q||'')].join()};
 // La pista: una sola vez en la vida de este aparato, con el precio de ahora a la vista y nada más abierto
 const PISTA='kataribe.mascara.pista';let sinPista=false;try{sinPista=localStorage.getItem(PISTA)==='si'}catch{sinPista=true}
 function pista(){const M=window.CONTAME;if(sinPista||!M||M.abierto||B.hueco()||document.hidden||!vivo('dex')||!conDato('precio')||scrollY>=40||RAIZ.hasAttribute('data-ka-entrada')||$('.ka-entrada')||$('dialog[open]')||document.fonts?.status==='loading'||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName))return;
