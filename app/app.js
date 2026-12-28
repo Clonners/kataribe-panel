@@ -1,10 +1,10 @@
 /* Kataribe · app instalable (estandar/app, APP-PAQUETE.md, estándar §20). La misma pieza en el panel y en el Portal.
-   - Registra el service worker mínimo (sw.js: no guarda nada ni atiende pedidos). Es lo único que pide a la red.
+   - Registra el service worker mínimo (sw.js: no guarda nada ni atiende pedidos). A la red sólo pide eso y, si va a haber entrada, su dibujo.
    - El aviso «instalar» (O35): discreto, en su renglón antes del contenido (no tapa nada). Sale por el estado de verdad: sólo si la
      página no está abierta como app y el navegador ofrece instalarla (beforeinstallprompt; Chrome no lo manda si ya está
      instalada, y lo vuelve a mandar después de desinstalarla). «No, gracias» lo cierra hasta que el navegador la vuelva a ofrecer
      (el próximo beforeinstallprompt); no se guarda nada, así que desinstalar la app lo trae de vuelta.
-   - La entrada (O36): sólo al abrir la app instalada, una vez por sesión. Una apertura: el logo, el dragón, grande en el centro de
+   - La entrada (O36): sólo al abrir la app instalada, una vez por sesión. Una apertura: el dragón que se asoma, grande en el centro de
      la pantalla, da un saltito y viaja a su lugar en la página; dura cuatro compases de 1/3 s. Se corta con cualquier toque,
      tecla, rueda o desplazamiento; con «reducir movimiento» o sin programa no aparece. Por eso va en la cabeza sin «defer».
    - Las barras del sistema (O37): <meta name="theme-color"> sigue al tema efectivo de la página. La cabeza de la marca trae dos
@@ -90,10 +90,10 @@
   //   1. app.js va en la cabeza sin «defer»: corre antes de que la página tenga nada que pintar y marca <html data-ka-entrada>;
   //      app.css esconde entonces el cuerpo (visibility), así que el primer cuadro es el papel del sitio, sin la página a medio
   //      armar. La página carga detrás igual que siempre; nada espera a la entrada.
-  //   2. Una capa del tamaño de la pantalla lleva una copia del logo que ya está en la página (.km-logo-svg), grande y en el
-  //      centro (el tamaño lo pone app.css): aparece (un compás) y da un saltito (dos).
-  //   3. Un compás más, el viaje: va al lugar del logo achicándose, el papel se aclara y la página se ve.
-  //   Al terminar no queda nada. No pide nada a la red: el dibujo es el de la página.
+  //   2. Una capa del tamaño de la pantalla lleva el dragón que se asoma (data-saludo y data-saludo-oscuro, en la etiqueta de este
+  //      programa: el que va con el papel de la página), grande y en el centro (el tamaño lo pone app.css): aparece (un compás) y da un saltito (dos).
+  //   3. Un compás más, el viaje: va al lugar del logo (.km-logo-svg) achicándose y se funde con él, el papel se aclara y la página se ve.
+  //   Al terminar no queda nada. El dibujo se pide apenas corre este programa; si a los 600 ms de armada la página no llegó, no hay entrada.
   //   Cualquier toque, tecla, rueda o desplazamiento, o dejar la pestaña, la corta en el acto. El toque que la corta no llega a lo
   //   que estaba debajo (no se tocó nada que no se veía): la capa lo recibe y se va cuando ese toque termina.
   const PASOS = 4;
@@ -136,6 +136,9 @@
     anotar('sessionStorage', ENTRADA, '1');
     const raiz = document.documentElement;
     raiz.setAttribute('data-ka-entrada', '');
+    // los dos dibujos se piden ya: todavía no se sabe de qué color es el papel
+    const pide = (u) => { const i = new Image(); i.alt = ''; if (u) i.src = u; return i; }, SALUDO = [pide(D.saludo), pide(D.saludoOscuro || D.saludo)];
+    const oscuro = () => { const c = (/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(fondo()) || []).slice(1).map(Number); return c.length === 3 && .299 * c[0] + .587 * c[1] + .114 * c[2] < 128; };
     let capa = null, viva = true, raf = 0;
     const EV = ['pointerdown', 'keydown', 'wheel', 'scroll'], TOQUE = ['click', 'auxclick', 'pointercancel', 'contextmenu', 'pointerdown'];
     const fin = () => {
@@ -154,10 +157,10 @@
     };
     // el logo que se ve en la página: el primero con caja (hay uno para el teléfono y otro para la computadora)
     const elLogo = () => [...document.querySelectorAll('.km-logo-svg:not(.km-dragon)')].find((e) => e.getBoundingClientRect().width > 0);
-    const empezar = (el) => {
+    const empezar = (el, saludo) => {
       capa = document.createElement('div'); capa.className = 'ka-entrada'; capa.setAttribute('aria-hidden', 'true');
       capa.dataset.sitio = SITIO; capa.dataset.pasos = String(PASOS); capa.dataset.compas = String(COMPAS);
-      const dib = document.createElement('div'); dib.className = 'ka-entrada-logo'; dib.append(el.cloneNode(true)); capa.append(dib);
+      const dib = document.createElement('div'); dib.className = 'ka-entrada-logo'; dib.append(saludo); capa.append(dib);
       const papel = fondo();
       if (papel) capa.style.backgroundColor = papel;
       document.body.append(capa);
@@ -168,7 +171,8 @@
         const a = dib.getBoundingClientRect(), r = el.getBoundingClientRect(), s = a.width ? r.width / a.width : 1;
         capa.dataset.viaje = [r.left, r.top, r.width, r.height].map(Math.round).join(' ');
         dib.style.transformOrigin = '0 0';
-        mueve(dib, [{ transform: 'none' }, { transform: `translate(${r.left - a.left}px, ${r.top - a.top}px) scale(${s})` }], { fill: 'forwards' });
+        mueve(dib, [{ transform: 'none' }, { transform: `translate(${r.left - a.left}px, ${r.top + (r.height - a.height * s) / 2 - a.top}px) scale(${s})` }], { fill: 'forwards' });
+        mueve(dib, [{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { fill: 'forwards' });   // al llegar se funde con el logo
         mueve(capa, [{ backgroundColor: getComputedStyle(capa).backgroundColor }, { backgroundColor: 'transparent' }], { fill: 'forwards' });
       };
       const HACE = [() => mueve(dib, APARECE), () => mueve(dib, SALTO, { duration: 2 * COMPAS }), () => {}, viaje];
@@ -189,7 +193,12 @@
     // la página ya está armada: con el logo a la vista empieza la entrada; sin logo no hay nada que esperar y la página se ve ya
     const listo = () => {
       if (!viva) return;
-      try { const el = elLogo(); if (el) empezar(el); else fin(); } catch (e) { fin(); }
+      try {
+        const el = elLogo(), s = SALUDO[oscuro() ? 1 : 0]; if (!el || !D.saludo) return fin();
+        const va = () => { if (!viva || capa) return; try { if (s.complete && s.naturalWidth) empezar(el, s); else fin(); } catch (e) { fin(); } };
+        if (s.complete) return va();
+        s.addEventListener('load', va); s.addEventListener('error', va); setTimeout(va, 600);
+      } catch (e) { fin(); }
     };
     EV.forEach((e) => addEventListener(e, cortar, { capture: true, passive: true })); document.addEventListener('visibilitychange', fin);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', listo); else listo();

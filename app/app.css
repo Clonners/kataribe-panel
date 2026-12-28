@@ -17,7 +17,7 @@ div.ka-aviso-b button:hover { text-decoration: underline; }
 div.ka-aviso-b button:active { background: var(--tinta); color: var(--papel); }
 div.ka-aviso-b button:focus-visible { outline: 2px solid var(--ambar); outline-offset: -2px; }
 /* La entrada (O36), una apertura. Mientras dura, <html data-ka-entrada> esconde la página (el papel del sitio queda a la vista, sin
-   la página a medio armar); la capa ocupa la pantalla con el logo grande en el centro, y en el último compás viaja a su lugar
+   la página a medio armar); la capa ocupa la pantalla con el dragón que se asoma en el centro, y en el último compás viaja al lugar del logo
    mientras la página aparece. El toque que la corta cae sobre la capa (no sobre lo que no se veía): la capa se apaga en el acto
    y se va cuando el toque termina. Con «reducir movimiento», al imprimir o sin programa no hay nada que esconder ni capa. */
 html[data-ka-entrada] body { visibility: hidden; }
@@ -25,6 +25,6 @@ div.ka-entrada { position: fixed; inset: 0; z-index: 2147483647; display: flex; 
   margin: 0; padding: 0; overflow: hidden; background: var(--papel); visibility: visible; }
 div.ka-entrada[data-cortada] { opacity: 0; }
 div.ka-entrada-logo { flex: none; width: min(168px, 45vmin); transform-origin: 50% 88%; }
-div.ka-entrada-logo svg { display: block; width: 100%; height: auto; }
+div.ka-entrada-logo img { display: block; width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { html[data-ka-entrada] body { visibility: visible; } .ka-entrada { display: none; } }
 @media print { html[data-ka-entrada] body { visibility: visible; } .ka-aviso, .ka-entrada { display: none; } }

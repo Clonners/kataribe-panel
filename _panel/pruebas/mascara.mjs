@@ -45,8 +45,6 @@ caso('no pide nada a la red ni habla en voz alta',()=>{const js=lee('pagina/toca
 
 caso('la pista sale una sola vez, sobre el precio, y no vuelve',async()=>{const q=await con({primera:true});assert.equal(q.dichos.length,1);assert.equal(q.dichos[0].t,q.p.T('h.hola'));assert.equal(q.dichos[0].num,q.busca('#precio'));assert.equal(q.nota,'si');q.CONTAME.cierra();q.p.pinta();await q.hasta(q.ya+5e3);assert.equal(q.dichos.length,1);assert.equal((await con()).dichos.length,0,'el que ya la vio');
  assert.equal((await con({primera:true,historia:null})).dichos.length,0,'sin precio no hay nada que mostrar')});
-caso('el dragón se queda quieto mientras la máscara habla, y después hace lo que debía, una sola vez',async()=>{const hechos=[],Vivo=class{constructor(c,o){this.o=o;this.m={solo:true};this.gestos=[];this.svg={style:{},remove(){}};hechos.push(this)}gesto(g){this.gestos.push(g)}quita(){}},q=await con({min:'sin',seg:40,dragon:{Vivo}}),d=hechos[0],habla=v=>q.oye.mascara.forEach(f=>f({detail:v})),ve=()=>q.ojos.forEach(o=>{const c=q.busca('#dnodo');if(o.ve.has(c))o.f([{target:c,isIntersecting:true}])});
- habla(true);ve();assert.deepEqual(d.gestos,['quieto']);assert.equal(d.m.solo,false);habla(false);assert.deepEqual(d.gestos,['quieto','asoma']);assert.equal(d.m.solo,true);habla(true);habla(false);assert.deepEqual(d.gestos,['quieto','asoma','quieto'])});
 
 let mal=0;for(const[n,f]of casos)try{await f();console.log('bien',n)}catch(e){mal++;console.log('MAL ',n,'·',String(e.message).split('\n').slice(0,6).join(' ').slice(0,500))}
 console.log(`${casos.length-mal} de ${casos.length} casos bien`);process.exitCode=mal?1:0;

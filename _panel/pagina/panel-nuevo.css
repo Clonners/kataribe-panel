@@ -12,6 +12,12 @@
 /* 2 · Cielo: rayos y borde de olas, sin sol ni nube. Termina donde empieza lo que se lee */
 body.con-barra::before { content:""; position:absolute; z-index:-1; left:0; right:0; top:0; height:calc(59px + env(safe-area-inset-top)); pointer-events:none; background:var(--ola) 50% 100% / 20px 12px repeat-x, var(--rayos); }
 .cab .ico, .cab .logo { color:var(--tinta); }
+/* el logo mide 38 px para que se lean las manitos sin tocar las ondas, pero ocupa 30: ni la barra ni el nombre se mueven */
+.cab .logo img { display:block; width:38px; height:38px; margin:-5px -5px -3px -3px; }
+/* el logo: dos dibujos, uno por tema; el de noche lleva un filo crema */
+:root .km-logo-svg.de-noche, :root[data-theme="dark"] .km-logo-svg.de-dia { display:none; }
+:root[data-theme="dark"] .km-logo-svg.de-noche { display:block; }
+@media (prefers-color-scheme:dark) { :root:not([data-theme]) .km-logo-svg.de-dia { display:none; } :root:not([data-theme]) .km-logo-svg.de-noche { display:block; } }
 .cab .ico { font-weight:700; }
 .cab .ico svg { stroke-width:2.3; }
 
@@ -79,14 +85,19 @@ body.con-barra::before { content:""; position:absolute; z-index:-1; left:0; righ
 .barras .red i { box-shadow:inset 0 0 0 1.5px var(--trazo); }
 .apagado .barras .red i { box-shadow:none; }
 
-/* 9 · Dragón: sólo en listas vacías, errores y sin conexión. Quieto viene dibujado; lo mueve dragon.js */
-.logo .km-logo-svg { overflow:visible; }
+/* 9 · Dragón: sólo en listas vacías, errores y sin conexión. dragon.js dice la pose; acá, su dibujo.
+   De noche va la versión con filo claro. Error y sin conexión van adentro de la página; la lista vacía necesita conexión para saberse */
+:root, :root[data-theme] { --d-error:url(poses/dragon2-error.svg); --d-sin:url(poses/dragon2-sin-conexion.svg); --d-vacia:url(brand/dragon2-lista-vacia.svg); }
+:root[data-theme="dark"] { --d-error:var(--dn-error); --d-sin:var(--dn-sin); --d-vacia:url(brand/dragon2-lista-vacia-oscuro.svg); }
+@media (prefers-color-scheme:dark) { :root:not([data-theme]) { --d-error:var(--dn-error); --d-sin:var(--dn-sin); --d-vacia:url(brand/dragon2-lista-vacia-oscuro.svg); } }
+:root { --dn-error:url(poses/dragon2-error-oscuro.svg); --dn-sin:url(poses/dragon2-sin-conexion-oscuro.svg); }
 .con-dragon { display:flex; gap:12px; align-items:center; justify-content:space-between; }
 .con-dragon[hidden] { display:none; }
-.dragon { position:relative; flex:none; display:block; width:56px; height:56px; pointer-events:none; }
+.dragon { position:relative; flex:none; display:block; width:114px; height:96px; background:50% 50% / contain no-repeat; pointer-events:none; }
+.dragon[data-pose=error] { background-image:var(--d-error); }
+.dragon[data-pose=sin-conexion] { background-image:var(--d-sin); }
+.dragon[data-pose=lista-vacia] { background-image:var(--d-vacia); }
 .dragon[hidden] { display:none; }
-.dragon > * { display:block; width:100%; height:100%; overflow:visible; }
-#sinmercado .dragon { width:96px; height:96px; }
 .banda .dragon { margin:-4px 0; }
 }
 @media print { .dragon { display:none; } }
