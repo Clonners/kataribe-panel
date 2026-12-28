@@ -1,18 +1,30 @@
 {
-  "name": "Kataribe Dashboard",
-  "short_name": "Kataribe",
+  "name": "Panel",
+  "short_name": "Panel",
   "icons": [
     {
-      "src": "brand/dragon1-app-192.png",
+      "src": "brand/dragon2-panel-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "brand/dragon1-app-512.png",
+      "src": "brand/dragon2-panel-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "brand/dragon2-panel-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "brand/dragon2-panel-512-uncolor.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
     }
   ],
   "theme_color": "#1B1429",

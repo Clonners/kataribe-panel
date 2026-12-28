@@ -2,16 +2,16 @@
    La misma hoja en el Portal y en el Panel: lo que sea de un solo sitio va en la hoja de ese sitio. */
 
 /* A · La careta */
-.careta { display:block; overflow:visible; fill:none; stroke:none; }
-.careta .cara { fill:#FFF3DB; stroke:#231A35; stroke-width:15; }
-.careta .cachete, .careta .lengua { fill:#FFB83D; }
-.careta .ojo { fill:#231A35; transform-box:fill-box; transform-origin:center; }
-.careta .labio { fill:#231A35; stroke:#231A35; stroke-width:12; stroke-linecap:round; stroke-linejoin:round; }
-.mira, .mira .ojos { transition:transform .45s cubic-bezier(.3,.7,.3,1); }
-.mira { transform:translate(calc(var(--mx,0) * 9px), calc(var(--my,0) * 7px)); }
-.mira .ojos { transform:translate(calc(var(--mx,0) * 7px), calc(var(--my,0) * 6px)); }
-.careta .ojo { animation:parpadea 5.2s infinite; }
-@keyframes parpadea { 0%, 95.5%, 100% { transform:none; } 97.5% { transform:scaleY(.1); } }
+.careta { display:block; overflow:visible; }
+/* cuatro dibujos en la misma pieza: quieta y hablando, para fondo claro y para fondo oscuro (con filo). Se ve uno solo */
+.careta .de-noche, .careta .hablando, .careta.habla .quieta { display:none; }
+.careta.habla .de-dia.hablando { display:inline; }
+:root[data-theme="dark"] .careta .de-dia.de-dia { display:none; }
+:root[data-theme="dark"] .careta:not(.habla) .de-noche.quieta, :root[data-theme="dark"] .careta.habla .de-noche.hablando { display:inline; }
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme]) .careta .de-dia.de-dia { display:none; }
+  :root:not([data-theme]) .careta:not(.habla) .de-noche.quieta, :root:not([data-theme]) .careta.habla .de-noche.hablando { display:inline; }
+}
 
 /* B · La máscara que asoma */
 .masc { position:absolute; z-index:6; left:0; top:0; width:48px; height:44px; pointer-events:none; }
@@ -52,5 +52,5 @@ button.cuenta[hidden] { display:none; }
 button.cuenta:focus-visible { outline:3px solid var(--tinta); outline-offset:-1px; }
 @media (hover:hover) { button.cuenta:hover { background:#FFB83D3D; } button.cuenta.dibujo:hover { background:#FFB83D1A; } }
 
-@media (prefers-reduced-motion:reduce) { .careta .ojo, .globo, .globo i, .pincel, .masc .careta { animation:none !important; } .mira, .mira .ojos, button.cuenta { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .globo, .globo i, .pincel, .masc .careta { animation:none !important; } button.cuenta { transition:none; } }
 @media print { .globo, .pincel, .masc, button.cuenta { display:none; } }

@@ -18,7 +18,7 @@ No hace falta instalar nada ni tener internet para armar. Con las mismas fuentes
 | `pagina/panel.js` | escribe los datos en la página |
 | `pagina/tocar-panel.js`, `pagina/tocar-panel.css` | la máscara que explica lo que tocaste: qué frase dice, dónde y cuándo se cierra. La máscara y su globo son del estándar |
 | `pagina/cuadro.js` | el cuadro que abre «¿Qué más?»: el resto de la explicación y de dónde sale el dato |
-| `pagina/dragon.js` | el dragón, sólo donde falta algo: sin conexión, una lectura que no se pudo hacer o nadie minando. Quieto si el aparato pide menos movimiento, si la pieza falla o mientras la máscara habla |
+| `pagina/dragon.js` | el dragón, sólo donde falta algo: sin conexión, una lectura que no se pudo hacer o nadie minando. Dice qué pose va en cada lugar; el dibujo, de día y de noche, lo pone `panel-nuevo.css` |
 | `pagina/panel-nuevo.css`, `pagina/panel-puntos.css` | la cara nueva (olas, tarjetas, gráficos, dragón) y la marca de «estás acá» con el signo de aviso. Después de `estilo.css`: `panel-nuevo.css`, `tocar.css`, `tocar-panel.css`, `panel-puntos.css` |
 | `pagina/{memoria,ayudas,arranque}.js` | lo que recuerda el aparato, las ayudas y el arranque |
 | `estatica.mjs`, `muestra.json` | la página sin programa |
@@ -48,8 +48,10 @@ No hace falta instalar nada ni tener internet para armar. Con las mismas fuentes
 | `_estandar/estandar/piezas/{marca,piezas,estilo}.css` | colores, letras, medidas y el aspecto de cada pieza |
 | `_estandar/estandar/piezas/letra/` | las letras; `armar.mjs` las copia a `letra/` y a `fonts/` |
 | `_estandar/estandar/piezas/tocar.js`, `tocar.css`, `careta.svg` | la máscara que explica y su globo |
-| `_estandar/estandar/piezas/logo.svg` | el logo |
-| `_estandar/estandar/piezas/dragon-quieto.svg`, `dragon-vivo.js` | el dragón: el dibujo que viene en la página y la pieza que lo mueve |
+| `brand/dragon2-logo.svg`, `brand/dragon2-logo-oscuro.svg` | el logo de arriba, de día y de noche |
+| `brand/dragon2-panel-pestana.svg` | el ícono de la pestaña |
+| `_estandar/poses/` | el dragón de error y el de sin conexión, de día y de noche; `armar.mjs` los mete adentro de las hojas |
+| `brand/dragon2-lista-vacia*.svg`, `brand/dragon2-saludo*.svg` | el dragón de nadie minando y el de la entrada |
 | `_estandar/estandar/piezas/dibujo/` | las olas y el signo de aviso; `armar.mjs` los mete adentro de las hojas |
 
 Todo eso está en `_estandar/huellas.sha256`. Si algo tiene que cambiar, cambia en el estándar y vuelve con su lista nueva;
@@ -59,7 +61,7 @@ después se corre `armar.mjs`. Son dos controles y van juntos: `estandar-igual` 
 `panel.css` va después de las hojas del estándar. Ahí va sólo lo propio de esta página; un color o una pieza nueva, no.
 
 El estándar trae también el programa de sus piezas. De
-ése esta página usa `curva.js` (la misma curva del Portal, con el puente `pagina/marca.js`), `dragon-vivo.js` y `tocar.js`; lo demás es suyo y está en `pagina/`.
+ése esta página usa `curva.js` (la misma curva del Portal, con el puente `pagina/marca.js`) y `tocar.js`; lo demás es suyo y está en `pagina/`.
 
 # Los datos, separados del dibujo
 

@@ -13,7 +13,7 @@
            · nada dentro de un diálogo (la confirmación de un retiro), un campo, un botón o un desplegable se puede tocar.
            · el globo no tapa el número, un botón ni la navegación mientras haya un lugar así: prueba arriba, abajo y al costado, cada vez más ancho;
              si hace falta corre la hoja, y después alarga la cola para pasar por al lado de los botones. Si no hay ninguno, abre igual donde menos botones tape: un toque nunca queda mudo.
-   Avisa: el documento recibe «mascara» con detail true cuando el globo se abre y false cuando se cierra (el dragón se queda quieto).
+   Avisa: el documento recibe «mascara» con detail true cuando el globo se abre y false cuando se cierra.
    Enganches: si la página define window.CONTAME_SITIO antes de este archivo, manda en lo que nombre:
              datos · barra · techo · graficos · evita = además de los botones, esto tampoco se tapa · mio(ev) = ese toque lo atiende la página · vuelve(boton) = el mismo lugar, si la página lo dibujó de nuevo
              y abre con CONTAME.abre(num, frase, {boton, toque, caja, salta, mas:{t, hace}}). */
@@ -48,18 +48,8 @@
   }
   const decible = (t) => t.replace(/•••/g, 'un monto oculto');
 
-  // ---- la careta: mira, parpadea (CSS) y mueve la boca ----
-  function careta() {
-    const s = CARA.content.firstElementChild.cloneNode(true), g = document.createElementNS(NS, 'g'), o = document.createElementNS(NS, 'g'); g.classList.add('mira'); o.classList.add('ojos');
-    const ojos = $$('.ojo', s), resto = [...$$('.cachete', s), $('.boca-c', s)]; s.append(g); g.append(...resto, o); o.append(...ojos);
-    $('.boca-c', s).innerHTML = '<path class="labio"/><ellipse class="lengua" cx="256" cy="360" rx="0" ry="0"/>'; s.boca = (a) => boca(s, a); s.boca(0); return s;
-  }
-  // una sola boca que se abre y se cierra de a poco: cerrada es la sonrisa de siempre
-  function boca(s, a) {
-    const p = $('.labio', s), l = $('.lengua', s), w = 26 + 3 * a, b = 340 + 34 * a;
-    p.setAttribute('d', a < .06 ? 'M230 328Q256 352 282 328' : `M${256 - w} 327Q256 ${352 - 13 * a} ${256 + w} 327C${256 + w - 1} ${327 + (b - 327) * .75} ${256 + 15} ${b} 256 ${b}C${256 - 15} ${b} ${256 - w + 1} ${327 + (b - 327) * .75} ${256 - w} 327Z`);
-    p.style.fill = a < .06 ? 'none' : ''; l.setAttribute('cy', b - 6); l.setAttribute('rx', Math.max(0, 17 * a - 4)); l.setAttribute('ry', Math.max(0, 7 * a - 2));
-  }
+  // ---- la careta: dos dibujos, quieta y hablando; la boca los cambia (tocar.css muestra uno) ----
+  function careta() { const s = CARA.content.firstElementChild.cloneNode(true); s.boca = (a) => s.classList.toggle('habla', a > .35); return s; }
   function habla(s, t, ms, mio) {
     if (quieto.matches) return; const t0 = performance.now(); let a = 0;
     (function paso(ahora) {
@@ -69,7 +59,6 @@
       if (fin && a < .05) { s.boca(0); return; } requestAnimationFrame(paso);
     })(t0);
   }
-  const mira = (s, dx, dy) => { const m = Math.hypot(dx, dy) || 1, f = Math.min(1, m / 40); s.style.setProperty('--mx', (dx / m * f).toFixed(2)); s.style.setProperty('--my', (dy / m * f).toFixed(2)); };
 
   // ---- medidas ----
   const hoja = () => { const b = document.body, r = b.getBoundingClientRect(); return getComputedStyle(b).position !== 'static' ? [r.left, r.top] : [-scrollX, -scrollY]; };
@@ -158,7 +147,6 @@
     for (const [x, y, c0] of op) { const q = { x0: x + 2, y0: y + 3, x1: x + 46, y1: y + 40 }; if (x < 8 || x + 48 > W - 6 || y < arriba || y + 44 > piso || cruza(q, N, 0)) continue; const c = tx.reduce((s, t) => s + area(q, t), 0) + 3 * bt.reduce((s, t) => s + area(q, t), 0) + c0; m.push({ c, x, y }); }
     return m.sort((a, b) => a.c - b.c);   // primero el que menos estorba
   }
-  const mirar = () => { if (!en) return; const a = en.caja || nombra(en.num), b = CARETA.getBoundingClientRect(); mira(CARETA, (a.x0 + a.x1) / 2 - b.left - b.width / 2, (a.y0 + a.y1) / 2 - b.top - b.height / 2); };
 
   // ---- contar y callar ----
   const vuelve = (b) => (b && !b.isConnected && SITIO.vuelve ? SITIO.vuelve(b) : b);
@@ -175,8 +163,8 @@
     for (let cede = 1; sea && !l && cede < 5; cede++) { let q; for (const f of formas) { med = f.med; for (p of lados) { const o = donde(cede); if (o && (!l || o.c < l.c)) { l = o; q = { p, f }; } } } if (l) { p = q.p; med = escribe(t, corto, q.f.tope); } }
     if (!l) { G.hidden = CAJA.hidden = true; return false; }
     const mio = ++turno, [ox, oy] = hoja(); clearTimeout(reloj);
-    CAJA.hidden = false; CAJA.classList.remove('seva', 'llega'); CAJA.style.left = p.x - ox + 'px'; CAJA.style.top = p.y - oy + 'px'; mira(CARETA, 0, 0); ponGlobo(l, med);
-    void G.offsetWidth; CAJA.classList.add('llega'); G.classList.add('entra'); en = { num, boton, corto, caja }; avisa(true); desdeY = scrollY; DICE.textContent = decible(t); pincelada(num, salta); mirar();
+    CAJA.hidden = false; CAJA.classList.remove('seva', 'llega'); CAJA.style.left = p.x - ox + 'px'; CAJA.style.top = p.y - oy + 'px'; ponGlobo(l, med);
+    void G.offsetWidth; CAJA.classList.add('llega'); G.classList.add('entra'); en = { num, boton, corto, caja }; avisa(true); desdeY = scrollY; DICE.textContent = decible(t); pincelada(num, salta);
     if (boton) boton.setAttribute('aria-expanded', 'true');
     if (!corto) habla(CARETA, t, lectura(t), mio);
     (function espera() { reloj = setTimeout(() => { if (mio !== turno) return; if (G.contains(document.activeElement)) espera(); else cierra(); }, lectura(t) + 3200); })();
@@ -185,7 +173,7 @@
   const avisa = (abierta) => document.dispatchEvent(new CustomEvent('mascara', { detail: abierta }));
   function cierra() {
     if (!en) return; avisa(false); const boton = vuelve(en.boton), foco = G.contains(document.activeElement), mio = ++turno; clearTimeout(reloj); en = null; borraPincel(); DICE.textContent = '';
-    CARETA.boca(0); mira(CARETA, 0, 0); if (boton) { boton.setAttribute('aria-expanded', 'false'); if (foco) boton.focus({ preventScroll: true }); }
+    CARETA.boca(0); if (boton) { boton.setAttribute('aria-expanded', 'false'); if (foco) boton.focus({ preventScroll: true }); }
     G.classList.remove('entra'); G.classList.add('yendo'); CAJA.classList.remove('llega'); CAJA.classList.add('seva'); setTimeout(() => { if (mio === turno) G.hidden = CAJA.hidden = true; }, quieto.matches ? 0 : 200);
   }
   /* cuenta; si a esta altura no entra, la hoja se corre lo justo y cuenta */
